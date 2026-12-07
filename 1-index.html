@@ -1,0 +1,3493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Word Race · DR. LANGUAGES</title>
+<meta name="theme-color" content="#070b18">
+<style>
+:root{
+  --bg:#070b18; --bg2:#0c1327; --card:#111a31; --card2:#16203a; --line:#25314f;
+  --ink:#eef2ff; --mut:#94a3c4; --lime:#c6f24e; --cyan:#38e1d9; --amber:#ffc453;
+  --pink:#ff6b9a; --red:#ff5d6c; --green:#3ddc97; --violet:#8b7dff;
+  --r:18px; --sh:0 18px 40px -22px rgba(0,0,0,.9);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(900px 500px at 82% -8%, rgba(139,125,255,.20), transparent 60%),
+    radial-gradient(760px 420px at 8% 4%, rgba(56,225,217,.14), transparent 62%),
+    linear-gradient(180deg,#070b18 0%, #080d1d 42%, #060a15 100%);
+  background-attachment:fixed;
+  color:var(--ink);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px; line-height:1.45; min-height:100vh;
+  padding:calc(14px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:680px;margin:0 auto}
+.hide{display:none !important}
+h1{font-size:clamp(24px,7.4vw,33px);line-height:1.1;letter-spacing:-.025em;margin:14px 0 6px;font-weight:850}
+h2{font-size:19px;letter-spacing:-.015em;margin:0 0 10px;font-weight:800}
+h3{font-size:15px;margin:0 0 8px;font-weight:750;color:var(--mut);letter-spacing:.01em}
+p{margin:0 0 10px}
+.brand{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;letter-spacing:.18em;color:var(--mut);text-transform:uppercase}
+.brand .dot{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
+.brand .sep{opacity:.4}
+.lead{color:var(--mut);font-size:15px;max-width:46ch}
+.card{background:linear-gradient(180deg,rgba(24,34,60,.92),rgba(15,22,42,.94));border:1px solid var(--line);
+  border-radius:var(--r);padding:16px;box-shadow:var(--sh);margin:14px 0}
+.lbl{display:block;font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:14px 0 8px}
+.lbl:first-child{margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{appearance:none;border:1px solid var(--line);background:#151f38;color:var(--ink);border-radius:999px;
+  padding:10px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s}
+.chip:active{transform:scale(.97)}
+.chip.on{background:var(--lime);color:#0a1020;border-color:var(--lime);box-shadow:0 8px 22px -12px var(--lime)}
+.big{width:100%;margin-top:16px;appearance:none;border:0;border-radius:15px;padding:17px 18px;font:inherit;
+  font-size:17px;font-weight:850;letter-spacing:.01em;color:#08101f;cursor:pointer;
+  background:linear-gradient(180deg,#d8ff63,#a9e02f);box-shadow:0 16px 30px -16px rgba(198,242,78,.85)}
+.big:active{transform:translateY(1px)}
+.big:disabled{background:#243049;color:#6f7e9e;box-shadow:none;cursor:default}
+.big.alt{background:linear-gradient(180deg,#2b3a5e,#1e2a48);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.ghost{appearance:none;border:1px solid var(--line);background:#151f38;color:var(--ink);border-radius:12px;
+  padding:11px 13px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.ghost:active{transform:scale(.98)}
+.fine{font-size:12.5px;color:var(--mut);line-height:1.45}
+.pill{display:none;position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:40;display:flex;align-items:center;gap:7px;
+  background:rgba(10,16,32,.86);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:11.5px;
+  font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);backdrop-filter:blur(8px)}
+.pill.show{display:flex}
+.pill .led{width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.pill.live .led{background:var(--green);box-shadow:0 0 10px var(--green)}
+.pill.off .led{background:var(--red);box-shadow:0 0 10px var(--red)}
+.pill.live{color:#bdf5da}
+.pill.off{color:#ffb9c0}
+.numrow{display:flex;align-items:center;gap:10px}
+.numrow button{width:52px;height:52px;border-radius:14px;border:1px solid var(--line);background:#151f38;color:var(--ink);
+  font-size:24px;font-weight:800;cursor:pointer;line-height:1}
+.numrow input{flex:1;min-width:0;height:52px;text-align:center;font:inherit;font-size:24px;font-weight:850;color:var(--ink);
+  background:#0d1528;border:1px solid var(--line);border-radius:14px;appearance:textfield}
+.numrow input::-webkit-outer-spin-button,.numrow input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+/* ---------- lobby ---------- */
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:clamp(44px,15vw,64px);font-weight:800;
+  letter-spacing:.14em;line-height:1;text-align:center;margin:6px 0 4px;
+  background:linear-gradient(180deg,#ffffff,#b9c8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.code-label{text-align:center;font-size:11.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+.joinline{text-align:center;font-size:13.5px;color:var(--mut);margin:8px 0 2px}
+.joinline b{color:var(--ink);font-weight:700;word-break:break-all}
+.qrbox{display:flex;flex-direction:column;align-items:center;gap:8px;margin:16px 0 6px}
+.qrbox .qr{background:#fff;padding:10px;border-radius:14px;line-height:0;box-shadow:0 12px 26px -18px #000}
+.qrbox .qr img,.qrbox .qr canvas{display:block;width:150px;height:150px}
+.qr-hint{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:800}
+.plist{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;min-height:38px}
+.pchip{display:flex;align-items:center;gap:7px;background:#16213b;border:1px solid var(--line);border-radius:999px;
+  padding:7px 12px 7px 8px;font-size:14px;font-weight:700;animation:pop .22s ease-out}
+.pchip .av{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;color:#08101f}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.empty{color:var(--mut);font-size:13.5px}
+/* ---------- race ---------- */
+.racebar{display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,#18213c,#111a31);
+  border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:12px 0;box-shadow:var(--sh)}
+.timer{font-family:ui-monospace,Menlo,monospace;font-size:34px;font-weight:800;letter-spacing:-.02em;min-width:2.6ch;text-align:center;
+  color:var(--lime)}
+.timer.warn{color:var(--amber)}
+.timer.hot{color:var(--red);animation:pulse .9s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.racebar-r{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.racebar-r .meta{font-size:12.5px;color:var(--mut);font-weight:700;letter-spacing:.03em}
+.board{display:flex;flex-direction:column;gap:8px}
+.brow{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;background:#16203a;
+  border:1px solid #22304e;border-radius:14px;padding:9px 11px;transition:.2s}
+.brow.lead{background:linear-gradient(90deg,rgba(198,242,78,.16),rgba(22,32,58,.9));border-color:rgba(198,242,78,.45)}
+.brow.me{border-color:var(--cyan);box-shadow:0 0 0 1px rgba(56,225,217,.5) inset}
+.brow .rk{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-weight:900;font-size:14px;
+  background:#0e1729;color:var(--mut);border:1px solid #22304e}
+.brow.lead .rk{background:var(--lime);color:#0a1020;border-color:var(--lime)}
+.brow .nm{min-width:0}
+.brow .nm .n{font-weight:750;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .nm .s{font-size:11.5px;color:var(--mut);font-weight:650;margin-top:1px}
+.track{height:6px;border-radius:99px;background:#0c1526;margin-top:6px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--lime));
+  transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.brow .pt{font-family:ui-monospace,Menlo,monospace;font-size:17px;font-weight:800;color:var(--lime);text-align:right;min-width:3ch;white-space:nowrap}
+.brow .pt small{display:block;font-size:10px;letter-spacing:.12em;color:var(--mut);font-weight:800}
+/* ---------- result ---------- */
+.podium{display:flex;align-items:flex-end;gap:10px;justify-content:center;margin:6px 0 16px}
+.pod{flex:1;text-align:center;border-radius:16px 16px 8px 8px;padding:12px 6px;border:1px solid var(--line);background:#151f38}
+.pod .medal{font-size:26px;line-height:1}
+.pod .who{font-weight:800;font-size:13.5px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod .pts{font-family:ui-monospace,Menlo,monospace;font-weight:800;color:var(--lime);font-size:16px}
+.pod.p1{background:linear-gradient(180deg,rgba(198,242,78,.22),rgba(21,31,56,.95));border-color:rgba(198,242,78,.5);
+  padding-bottom:26px}
+.pod.p2{padding-bottom:16px}
+.pod.p3{padding-bottom:10px}
+/* ---------- play ---------- */
+.joinhero{text-align:center;margin:18px 0 4px}
+.joinhero .flag{font-size:40px;line-height:1}
+.field{margin:14px 0}
+.field label{display:block;font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:7px}
+.field input{width:100%;font:inherit;font-size:19px;font-weight:750;color:var(--ink);background:#0d1528;
+  border:1px solid var(--line);border-radius:14px;padding:15px 14px}
+.field input::placeholder{color:#5a6a8c;font-weight:600}
+#codeInput{text-transform:uppercase;letter-spacing:.22em;font-family:ui-monospace,Menlo,monospace;text-align:center;font-size:26px}
+.err{color:#ffb9c0;font-size:13.5px;font-weight:650;min-height:20px}
+.waiting{text-align:center;padding:8px 0 4px}
+.waiting .who{font-size:24px;font-weight:850;letter-spacing:-.02em}
+.waiting .st{margin-top:6px;color:var(--mut);font-size:14.5px}
+.blink{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lime);margin-right:7px;
+  animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.2}}
+.qtop{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+.qtop .t{font-family:ui-monospace,Menlo,monospace;font-size:22px;font-weight:800;color:var(--lime);min-width:2.4ch}
+.qtop .t.warn{color:var(--amber)} .qtop .t.hot{color:var(--red)}
+.qtop .score{margin-left:auto;display:flex;gap:8px;align-items:center}
+.tagchip{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#0a1020;background:var(--cyan);
+  border-radius:999px;padding:5px 10px}
+.tagchip.g{background:var(--amber)} .tagchip.e{background:var(--pink)}
+.scorebox{background:#16203a;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800}
+.scorebox b{color:var(--lime);font-family:ui-monospace,Menlo,monospace;font-size:15px}
+.qcard{background:linear-gradient(180deg,rgba(24,34,60,.95),rgba(14,21,40,.96));border:1px solid var(--line);
+  border-radius:var(--r);padding:18px 16px;box-shadow:var(--sh)}
+.qtext{font-size:clamp(18px,5.2vw,22px);font-weight:750;line-height:1.35;letter-spacing:-.01em;margin:2px 0 14px}
+.qtext .blank{color:var(--lime);font-weight:900}
+.ar{font-size:clamp(24px,7.6vw,30px);font-weight:800;line-height:1.6;text-align:center;margin:6px 0 14px;color:#fff;
+  direction:rtl}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{appearance:none;width:100%;text-align:left;font:inherit;font-size:16.5px;font-weight:700;color:var(--ink);
+  background:#18233d;border:1px solid #26314e;border-radius:14px;padding:15px 14px;cursor:pointer;
+  transition:.14s;display:flex;align-items:center;gap:11px;min-height:56px}
+.opt .k{width:26px;height:26px;flex:0 0 26px;border-radius:8px;background:#0e1729;border:1px solid #2b3a5e;
+  display:grid;place-items:center;font-size:12.5px;font-weight:900;color:var(--mut);font-family:ui-monospace,Menlo,monospace}
+.opt:active{transform:scale(.985)}
+.opt.correct{background:linear-gradient(180deg,rgba(61,220,151,.3),rgba(61,220,151,.16));border-color:var(--green)}
+.opt.correct .k{background:var(--green);color:#06251a;border-color:var(--green)}
+.opt.wrong{background:linear-gradient(180deg,rgba(255,93,108,.28),rgba(255,93,108,.14));border-color:var(--red)}
+.opt.wrong .k{background:var(--red);color:#2a0409;border-color:var(--red)}
+.opt[disabled]{cursor:default}
+.opt.rtl{justify-content:flex-end;text-align:right;direction:rtl;font-size:18px}
+.opt.rtl .k{order:2;margin-left:4px}
+.opt.long{font-size:15px;font-weight:650;line-height:1.35}
+.qfoot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;color:var(--mut);font-weight:700}
+.timebar{height:5px;border-radius:99px;background:#0c1526;overflow:hidden;margin-top:10px}
+.timebar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--lime));width:100%}
+.timebar i.warn{background:linear-gradient(90deg,var(--amber),var(--pink))}
+.timebar i.hot{background:var(--red)}
+.bigpts{text-align:center;font-family:ui-monospace,Menlo,monospace;font-size:56px;font-weight:800;color:var(--lime);
+  line-height:1;margin:6px 0 2px}
+.center{text-align:center}
+.stack{display:flex;flex-direction:column;gap:10px}
+
+.flagbox{width:54px;height:54px;border-radius:15px;margin:0 auto 10px;
+  background:repeating-conic-gradient(#f4f7ff 0 25%, #0b1020 0 50%) 0 0/15px 15px;
+  border:2px solid #f4f7ff;box-shadow:0 12px 26px -16px #000}
+.pod .medal{font-family:ui-monospace,Menlo,monospace;font-size:14px;font-weight:900;width:34px;height:34px;
+  border-radius:50%;display:grid;place-items:center;margin:0 auto 7px;background:#22304e;color:#fff;border:1px solid #31405f}
+.pod.p1 .medal{background:linear-gradient(180deg,#f9e58a,#d9b431);color:#241a00;border-color:#f9e58a}
+.pod.p2 .medal{background:linear-gradient(180deg,#e4ebf6,#a3b3cb);color:#111a2b;border-color:#e4ebf6}
+.pod.p3 .medal{background:linear-gradient(180deg,#e6ad7e,#bb7742);color:#241200;border-color:#e6ad7e}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<div class="pill" id="pill"><span class="led"></span><span id="pillTxt">Offline</span></div>
+<div class="wrap">
+
+<!-- ============================ HOST ============================ -->
+<section id="view-host" class="hide">
+  <div class="brand"><span class="dot"></span> DR. LANGUAGES <span class="sep">/</span> Word Race</div>
+
+  <!-- setup -->
+  <div id="h-setup">
+    <h1>The race is on.<br>They answer, the board scores.</h1>
+    <p class="lead">Set the round, hand out the code, and watch the leaderboard sort itself. Every question comes from your own material.</p>
+    <div class="card">
+      <label class="lbl">Round length</label>
+      <div class="chips" id="durChips">
+        <button class="chip on" data-dur="30">30s</button>
+        <button class="chip" data-dur="45">45s</button>
+        <button class="chip" data-dur="60">1 min</button>
+        <button class="chip" data-dur="90">90s</button>
+        <button class="chip" data-dur="120">2 min</button>
+      </div>
+
+      <label class="lbl">Questions</label>
+      <div class="chips" id="poolChips">
+        <button class="chip on" data-pool="all">Mixed</button>
+        <button class="chip" data-pool="vocab">Vocabulary</button>
+        <button class="chip" data-pool="grammar">Grammar</button>
+        <button class="chip" data-pool="expr">Expressions</button>
+      </div>
+
+      <label class="lbl">Question sets</label>
+      <div class="chips" id="setChips">
+        <button class="chip on" data-sets="diff">Different for each student</button>
+        <button class="chip" data-sets="same">Same for everyone</button>
+      </div>
+
+      <label class="lbl">How many students?</label>
+      <div class="numrow">
+        <button id="minusBtn" type="button" aria-label="fewer students">&minus;</button>
+        <input id="expected" type="number" min="1" step="1" value="4" inputmode="numeric" aria-label="number of students">
+        <button id="plusBtn" type="button" aria-label="more students">+</button>
+      </div>
+      <p class="fine" style="margin-top:10px">One student alone works too: they race the clock and the board still ranks them.</p>
+
+      <button class="big" id="createBtn">Create race</button>
+      <p class="fine" style="margin-top:12px" id="bankLine"></p>
+    </div>
+  </div>
+
+  <!-- lobby -->
+  <div id="h-lobby" class="hide">
+    <h1>Send the code.</h1>
+    <div class="card">
+      <div class="code-label">Join code</div>
+      <div class="code" id="codeOut">·····</div>
+      <div class="joinline">Students open <b id="joinUrl"></b> and type the code</div>
+      <div class="qrbox"><div class="qr" id="qr"></div><div class="qr-hint">Scan to join</div></div>
+      <div class="row">
+        <button class="ghost" id="copyBtn">Copy link</button>
+        <button class="ghost" id="newCodeBtn">New code</button>
+      </div>
+      <h3 style="margin-top:18px">Joined <span id="joinCount">0</span> / <span id="expCount">4</span></h3>
+      <div class="plist" id="lobbyList"></div>
+      <button class="big" id="startBtn">Start race</button>
+      <p class="fine center" id="startHint" style="margin-top:10px">Waiting for students to join…</p>
+      <p class="fine center" style="margin-top:6px" id="lobbySettings"></p>
+    </div>
+  </div>
+
+  <!-- racing -->
+  <div id="h-race" class="hide">
+    <div class="racebar">
+      <div class="timer" id="timer">30</div>
+      <div class="racebar-r">
+        <div class="meta" id="raceMeta">Round in progress</div>
+        <button class="ghost" id="endBtn">Finish now</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Live board</h2>
+      <div class="board" id="board"></div>
+    </div>
+  </div>
+
+  <!-- result -->
+  <div id="h-done" class="hide">
+    <h1>Finished.</h1>
+    <p class="lead" id="doneLead"></p>
+    <div class="card">
+      <div class="podium" id="podium"></div>
+      <div class="board" id="finalBoard"></div>
+      <button class="big" id="againBtn">Race again with the same class</button>
+      <button class="big alt" id="freshBtn">New race</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ PLAYER ============================ -->
+<section id="view-play" class="hide">
+  <div class="brand"><span class="dot"></span> DR. LANGUAGES <span class="sep">/</span> Word Race</div>
+
+  <!-- join -->
+  <div id="p-join">
+    <div class="joinhero"><div class="flagbox"></div><h1 style="margin-bottom:4px">Join the race</h1>
+      <p class="lead center">Type the code from the board, then your name.</p></div>
+    <div class="card">
+      <div class="field"><label for="codeInput">Join code</label>
+        <input id="codeInput" maxlength="6" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+      <div class="field"><label for="nameInput">Your name</label>
+        <input id="nameInput" maxlength="18" placeholder="First name" autocomplete="off" autocapitalize="words"></div>
+      <div class="err" id="joinErr"></div>
+      <button class="big" id="joinBtn">Enter race</button>
+      <p class="fine" style="margin-top:12px">You get your own questions. Answer as many as you can before the timer ends.</p>
+    </div>
+  </div>
+
+  <!-- waiting -->
+  <div id="p-wait" class="hide">
+    <div class="card waiting">
+      <div class="qr-hint" id="waitCode">CODE</div>
+      <div class="who" id="waitName">You</div>
+      <div class="st"><span class="blink"></span><span id="waitStatus">Waiting for the teacher to start</span></div>
+      <p class="fine" style="margin-top:16px" id="waitCount"></p>
+      <button class="ghost" id="leaveBtn" style="margin-top:8px">Leave</button>
+    </div>
+  </div>
+
+  <!-- quiz -->
+  <div id="p-quiz" class="hide">
+    <div class="qtop">
+      <div class="t" id="pTimer">30</div>
+      <span class="tagchip" id="catChip">Vocab</span>
+      <div class="score"><span class="scorebox"><b id="pScore">0</b> ✓</span></div>
+    </div>
+    <div class="timebar"><i id="pBar"></i></div>
+    <div class="qcard" style="margin-top:12px">
+      <div class="qtext" id="qText">…</div>
+      <div class="ar hide" id="qAr"></div>
+      <div class="opts" id="qOpts"></div>
+      <div class="qfoot"><span id="qProg">Question 1</span><span id="qRank"></span></div>
+    </div>
+  </div>
+
+  <!-- player result -->
+  <div id="p-done" class="hide">
+    <div class="card center">
+      <div class="qr-hint">Your score</div>
+      <div class="bigpts" id="myPts">0</div>
+      <div style="font-size:15px;font-weight:750" id="myRank">—</div>
+      <p class="fine" id="myDetail" style="margin-top:6px"></p>
+      <button class="big" id="playAgainBtn">Join another race</button>
+    </div>
+    <div class="card">
+      <h2>Final board</h2>
+      <div class="board" id="pFinalBoard"></div>
+    </div>
+  </div>
+</section>
+
+</div>
+<script>//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+</script>
+<script>window.__QUESTIONS__=[{"id":"v1","cat":"vocab","q":"Which English word means this?","ar":"يُعتمد عليه","opts":["responsible","reliable","commit","challenge"],"a":1},{"id":"v2","cat":"vocab","q":"What does \"reliable\" mean?","opts":["كفء / فعّال","وعي / إدراك","يُعتمد عليه","يوضح"],"a":2,"rtl":true},{"id":"v3","cat":"vocab","q":"He is a ____ colleague; he always meets deadlines.","opts":["aim","reliable","experience","responsible"],"a":1},{"id":"v4","cat":"vocab","q":"Which English word means this?","ar":"يحقق","opts":["achieve","responsible","curriculum","motivate"],"a":0},{"id":"v5","cat":"vocab","q":"What does \"achieve\" mean?","opts":["مرن / قابل للتعديل","يعبّر بوضوح","إتقان / كفاءة لغوية","يحقق"],"a":3,"rtl":true},{"id":"v6","cat":"vocab","q":"She worked hard to ____ her goals.","opts":["develop","curriculum","achieve","responsible"],"a":2},{"id":"v7","cat":"vocab","q":"Which English word means this?","ar":"يُحسّن","opts":["achieve","improve","challenge","develop"],"a":1},{"id":"v8","cat":"vocab","q":"What does \"improve\" mean?","opts":["تحدٍّ","يُحسّن","منهج دراسي","يؤكد على"],"a":1,"rtl":true},{"id":"v9","cat":"vocab","q":"I want to ____ my speaking skills.","opts":["opportunity","improve","curriculum","commit"],"a":1},{"id":"v10","cat":"vocab","q":"Which English word means this?","ar":"فرصة","opts":["improve on","efficient","reliable","opportunity"],"a":3},{"id":"v11","cat":"vocab","q":"What does \"opportunity\" mean?","opts":["يقيّم","مرن / سريع التعافي","فرصة","خبرة"],"a":2,"rtl":true},{"id":"v12","cat":"vocab","q":"This job is a great ____ for young teachers.","opts":["improve","commit","opportunity","efficient"],"a":2},{"id":"v13","cat":"vocab","q":"Which English word means this?","ar":"تحدٍّ","opts":["curriculum","challenge","responsible","environment"],"a":1},{"id":"v14","cat":"vocab","q":"What does \"challenge\" mean?","opts":["يدمج / يُدرج","يحفظ","يتحسّن في / يطوّر","تحدٍّ"],"a":3,"rtl":true},{"id":"v15","cat":"vocab","q":"Teaching large classes is a real ____.","opts":["aim","challenge","responsible","efficient"],"a":1},{"id":"v16","cat":"vocab","q":"Which English word means this?","ar":"مسؤول","opts":["aim","achieve","challenge","responsible"],"a":3},{"id":"v17","cat":"vocab","q":"What does \"responsible\" mean?","opts":["يُقنع","متأصل / كامن","مسؤول","يتعامل مع / يتغلّب على"],"a":2,"rtl":true},{"id":"v18","cat":"vocab","q":"Teachers are ____ for their students' progress.","opts":["develop","reliable","assess","responsible"],"a":3},{"id":"v19","cat":"vocab","q":"Which English word means this?","ar":"يتحسّن في / يطوّر","opts":["achieve","improve on","concentrate","curriculum"],"a":1},{"id":"v20","cat":"vocab","q":"What does \"improve on\" mean?","opts":["تحدٍّ","يحفظ","يتحسّن في / يطوّر","متميز"],"a":2,"rtl":true},{"id":"v21","cat":"vocab","q":"You can ____ your last result.","opts":["curriculum","memorize","commit","improve on"],"a":3},{"id":"v22","cat":"vocab","q":"Which English word means this?","ar":"يتطلّب","opts":["require","memorize","curriculum","achieve"],"a":0},{"id":"v23","cat":"vocab","q":"What does \"require\" mean?","opts":["قابل للتطبيق","يتطلّب","عفوي / تلقائي","يتكيّف / يعدّل"],"a":1,"rtl":true},{"id":"v24","cat":"vocab","q":"Which English word means this?","ar":"خبرة","opts":["experience","fluent","assess","require"],"a":0},{"id":"v25","cat":"vocab","q":"What does \"experience\" mean?","opts":["خبرة","يوضح بالتفصيل","ينفذ / يطبق","منهج دراسي"],"a":0,"rtl":true},{"id":"v26","cat":"vocab","q":"He has ten years of teaching ____.","opts":["develop","commit","experience","efficient"],"a":2},{"id":"v27","cat":"vocab","q":"Which English word means this?","ar":"يطوّر / ينمّي","opts":["improve","environment","efficient","develop"],"a":3},{"id":"v28","cat":"vocab","q":"What does \"develop\" mean?","opts":["كفء / متمكن","مرن / سريع التعافي","يطوّر / ينمّي","بيئة"],"a":2,"rtl":true},{"id":"v29","cat":"vocab","q":"Games help children ____ their vocabulary.","opts":["opportunity","motivate","improve","develop"],"a":3},{"id":"v30","cat":"vocab","q":"Which English word means this?","ar":"بيئة","opts":["aim","efficient","environment","concentrate"],"a":2},{"id":"v31","cat":"vocab","q":"What does \"environment\" mean?","opts":["بيئة","يركّز","يحفّز","يوضح عمليا"],"a":0,"rtl":true},{"id":"v32","cat":"vocab","q":"A positive ____ helps students learn.","opts":["environment","responsible","assess","challenge"],"a":0},{"id":"v33","cat":"vocab","q":"Which English word means this?","ar":"كفء / فعّال","opts":["opportunity","memorize","environment","efficient"],"a":3},{"id":"v34","cat":"vocab","q":"What does \"efficient\" mean?","opts":["متنوع","خبرة متخصصة","كفء / فعّال","تحدٍّ"],"a":2,"rtl":true},{"id":"v35","cat":"vocab","q":"This is a more ____ way to study.","opts":["require","efficient","improve on","aim"],"a":1},{"id":"v36","cat":"vocab","q":"Which English word means this?","ar":"يقيّم","opts":["environment","concentrate","reliable","assess"],"a":3},{"id":"v37","cat":"vocab","q":"What does \"assess\" mean?","opts":["يقيّم","متنوع","حقيقي / صادق","يقيم"],"a":0,"rtl":true},{"id":"v38","cat":"vocab","q":"Teachers ____ students every week.","opts":["improve on","achieve","experience","assess"],"a":3},{"id":"v39","cat":"vocab","q":"Which English word means this?","ar":"منهج دراسي","opts":["opportunity","efficient","motivate","curriculum"],"a":3},{"id":"v40","cat":"vocab","q":"What does \"curriculum\" mean?","opts":["يقيّم","ينخفض / يرفض","منهج دراسي","بيئة"],"a":2,"rtl":true},{"id":"v41","cat":"vocab","q":"The new ____ includes more speaking.","opts":["environment","experience","curriculum","assess"],"a":2},{"id":"v42","cat":"vocab","q":"Which English word means this?","ar":"يحفّز","opts":["curriculum","motivate","require","reliable"],"a":1},{"id":"v43","cat":"vocab","q":"What does \"motivate\" mean?","opts":["يمتثل / يلتزم","يركّز","يحفّز","يعبّر بوضوح"],"a":2,"rtl":true},{"id":"v44","cat":"vocab","q":"Praise can ____ shy students.","opts":["commit","memorize","motivate","reliable"],"a":2},{"id":"v45","cat":"vocab","q":"Which English word means this?","ar":"يركّز","opts":["achieve","memorize","improve on","concentrate"],"a":3},{"id":"v46","cat":"vocab","q":"What does \"concentrate\" mean?","opts":["يركّز","خبرة متخصصة","حتمي / لا مفر منه","ملاحظات تقييمية"],"a":0,"rtl":true},{"id":"v47","cat":"vocab","q":"It is hard to ____ in a noisy room.","opts":["experience","improve","concentrate","develop"],"a":2},{"id":"v48","cat":"vocab","q":"Which English word means this?","ar":"يحفظ","opts":["challenge","memorize","commit","improve on"],"a":1},{"id":"v49","cat":"vocab","q":"What does \"memorize\" mean?","opts":["يحفظ","هدف / يهدف","يرتب حسب الأولوية","يتفاوض"],"a":0,"rtl":true},{"id":"v50","cat":"vocab","q":"I ____ twenty new words every day.","opts":["memorize","achieve","fluent","assess"],"a":0},{"id":"v51","cat":"vocab","q":"Which English word means this?","ar":"طليق (في اللغة)","opts":["motivate","fluent","challenge","memorize"],"a":1},{"id":"v52","cat":"vocab","q":"What does \"fluent\" mean?","opts":["خبرة متخصصة","متنوع","طليق (في اللغة)","يدمج / يُكامل"],"a":2,"rtl":true},{"id":"v53","cat":"vocab","q":"She is ____ in English and German.","opts":["fluent","concentrate","memorize","assess"],"a":0},{"id":"v54","cat":"vocab","q":"Which English word means this?","ar":"هدف / يهدف","opts":["require","develop","aim","commit"],"a":2},{"id":"v55","cat":"vocab","q":"What does \"aim\" mean?","opts":["هدف / يهدف","كفء / فعّال","بيئة","يتوقع"],"a":0,"rtl":true},{"id":"v56","cat":"vocab","q":"My ____ is to reach C1 by the summer.","opts":["fluent","responsible","improve","aim"],"a":3},{"id":"v57","cat":"vocab","q":"Which English word means this?","ar":"يلتزم","opts":["memorize","concentrate","commit","require"],"a":2},{"id":"v58","cat":"vocab","q":"What does \"commit\" mean?","opts":["متأصل / كامن","يلتزم","خبرة","متردد"],"a":1,"rtl":true},{"id":"v59","cat":"vocab","q":"You must ____ to daily practice.","opts":["commit","challenge","develop","aim"],"a":0},{"id":"v60","cat":"vocab","q":"Which English word means this?","ar":"مرن / سريع التعافي","opts":["resilient","emphasize","cope with","adapt"],"a":0},{"id":"v61","cat":"vocab","q":"What does \"resilient\" mean?","opts":["يتفاوض","مرن / سريع التعافي","حقيقي / صادق","يدعّم / يعزز"],"a":1,"rtl":true},{"id":"v62","cat":"vocab","q":"____ students recover quickly after a bad exam.","opts":["comprehend","outstanding","resilient","inevitable"],"a":2},{"id":"v63","cat":"vocab","q":"Which English word means this?","ar":"شامل / دقيق","opts":["thorough","outstanding","genuine","reluctant"],"a":0},{"id":"v64","cat":"vocab","q":"What does \"thorough\" mean?","opts":["شامل / دقيق","قيد / عائق","يتوقع","غامض / ملتبس"],"a":0,"rtl":true},{"id":"v65","cat":"vocab","q":"She did a ____ check of the lesson plan.","opts":["thorough","resilient","persuade","reluctant"],"a":0},{"id":"v66","cat":"vocab","q":"Which English word means this?","ar":"متردد","opts":["adapt","reluctant","sufficient","substantial"],"a":1},{"id":"v67","cat":"vocab","q":"What does \"reluctant\" mean?","opts":["يرتب حسب الأولوية","شامل / دقيق","متردد","يميز بين"],"a":2,"rtl":true},{"id":"v68","cat":"vocab","q":"He was ____ to speak in front of the class.","opts":["reluctant","awareness","substantial","sufficient"],"a":0},{"id":"v69","cat":"vocab","q":"Which English word means this?","ar":"قابل للتنفيذ","opts":["feasible","awareness","comprehend","decline"],"a":0},{"id":"v70","cat":"vocab","q":"What does \"feasible\" mean?","opts":["يقيّم","يمتثل / يلتزم","قابل للتنفيذ","يدمج / يُكامل"],"a":2,"rtl":true},{"id":"v71","cat":"vocab","q":"Is it ____ to finish the syllabus by June?","opts":["feasible","substantial","outstanding","comprehend"],"a":0},{"id":"v72","cat":"vocab","q":"Which English word means this?","ar":"حتمي / لا مفر منه","opts":["sustain","cope with","inevitable","comprehend"],"a":2},{"id":"v73","cat":"vocab","q":"What does \"inevitable\" mean?","opts":["يوضح","يدمج / يُكامل","حتمي / لا مفر منه","يميز بين"],"a":2,"rtl":true},{"id":"v74","cat":"vocab","q":"Some mistakes are ____ when you learn a language.","opts":["emphasize","feasible","inevitable","persuade"],"a":2},{"id":"v75","cat":"vocab","q":"Which English word means this?","ar":"يعترف بـ","opts":["thorough","undermine","acknowledge","anticipate"],"a":2},{"id":"v76","cat":"vocab","q":"What does \"acknowledge\" mean?","opts":["متنوع","يُقنع","حتمي / لا مفر منه","يعترف بـ"],"a":3,"rtl":true},{"id":"v77","cat":"vocab","q":"Which English word means this?","ar":"كبير / جوهري","opts":["inevitable","substantial","sustain","adapt"],"a":1},{"id":"v78","cat":"vocab","q":"What does \"substantial\" mean?","opts":["يلتزم","يساهم","يتحسّن في / يطوّر","كبير / جوهري"],"a":3,"rtl":true},{"id":"v79","cat":"vocab","q":"He made ____ progress this term.","opts":["substantial","sufficient","persuade","genuine"],"a":0},{"id":"v80","cat":"vocab","q":"Which English word means this?","ar":"يتكيّف / يعدّل","opts":["persuade","sufficient","acknowledge","adapt"],"a":3},{"id":"v81","cat":"vocab","q":"What does \"adapt\" mean?","opts":["يتكيّف / يعدّل","يسهل","متردد","كافٍ / مناسب"],"a":0,"rtl":true},{"id":"v82","cat":"vocab","q":"Good teachers ____ their plans to the class level.","opts":["adapt","awareness","inevitable","anticipate"],"a":0},{"id":"v83","cat":"vocab","q":"Which English word means this?","ar":"يُقنع","opts":["genuine","awareness","persuade","anticipate"],"a":2},{"id":"v84","cat":"vocab","q":"What does \"persuade\" mean?","opts":["يدعّم / يعزز","حقيقي / صادق","يتكيّف / يعدّل","يُقنع"],"a":3,"rtl":true},{"id":"v85","cat":"vocab","q":"Which English word means this?","ar":"يؤكد على","opts":["emphasize","anticipate","sufficient","decline"],"a":0},{"id":"v86","cat":"vocab","q":"What does \"emphasize\" mean?","opts":["يوصل / ينقل المعنى","يخصص","يستوعب / يفهم","يؤكد على"],"a":3,"rtl":true},{"id":"v87","cat":"vocab","q":"Which English word means this?","ar":"ينخفض / يرفض","opts":["resilient","decline","reluctant","sufficient"],"a":1},{"id":"v88","cat":"vocab","q":"What does \"decline\" mean?","opts":["منهج دراسي","ينخفض / يرفض","يتعاون","يدمج / يُدرج"],"a":1,"rtl":true},{"id":"v89","cat":"vocab","q":"Attention levels ____ after twenty minutes.","opts":["decline","genuine","undermine","awareness"],"a":0},{"id":"v90","cat":"vocab","q":"Which English word means this?","ar":"يتوقع","opts":["awareness","reluctant","resilient","anticipate"],"a":3},{"id":"v91","cat":"vocab","q":"What does \"anticipate\" mean?","opts":["يؤكد على","يتوقع","مرن / سريع التعافي","يعزز / يحسّن"],"a":1,"rtl":true},{"id":"v92","cat":"vocab","q":"We ____ some questions about the new syllabus.","opts":["decline","emphasize","anticipate","awareness"],"a":2},{"id":"v93","cat":"vocab","q":"Which English word means this?","ar":"متميز","opts":["outstanding","sufficient","adapt","emphasize"],"a":0},{"id":"v94","cat":"vocab","q":"What does \"outstanding\" mean?","opts":["يسهل","متميز","يتعاون","يتكيّف / يعدّل"],"a":1,"rtl":true},{"id":"v95","cat":"vocab","q":"Her project was ____.","opts":["awareness","thorough","undermine","outstanding"],"a":3},{"id":"v96","cat":"vocab","q":"Which English word means this?","ar":"كافٍ","opts":["sufficient","adapt","decline","reluctant"],"a":0},{"id":"v97","cat":"vocab","q":"What does \"sufficient\" mean?","opts":["تحدٍّ","كافٍ","كبير / جوهري","يتحسّن في / يطوّر"],"a":1,"rtl":true},{"id":"v98","cat":"vocab","q":"Two hours a day is ____ for revision.","opts":["acknowledge","reluctant","sufficient","cope with"],"a":2},{"id":"v99","cat":"vocab","q":"Which English word means this?","ar":"يستوعب / يفهم","opts":["comprehend","genuine","acknowledge","anticipate"],"a":0},{"id":"v100","cat":"vocab","q":"What does \"comprehend\" mean?","opts":["يستوعب / يفهم","قابل للتنفيذ","يوصل / ينقل المعنى","كفء / فعّال"],"a":0,"rtl":true},{"id":"v101","cat":"vocab","q":"Students must ____ the question before they answer.","opts":["anticipate","acknowledge","persuade","comprehend"],"a":3},{"id":"v102","cat":"vocab","q":"Which English word means this?","ar":"حقيقي / صادق","opts":["genuine","resilient","awareness","outstanding"],"a":0},{"id":"v103","cat":"vocab","q":"What does \"genuine\" mean?","opts":["يؤكد على","يقيم","كافٍ","حقيقي / صادق"],"a":3,"rtl":true},{"id":"v104","cat":"vocab","q":"He showed ____ interest in his students.","opts":["sufficient","cope with","feasible","genuine"],"a":3},{"id":"v105","cat":"vocab","q":"Which English word means this?","ar":"يتعامل مع / يتغلّب على","opts":["decline","cope with","undermine","feasible"],"a":1},{"id":"v106","cat":"vocab","q":"What does \"cope with\" mean?","opts":["وعي / إدراك","يحل","بيئة","يتعامل مع / يتغلّب على"],"a":3,"rtl":true},{"id":"v107","cat":"vocab","q":"New teachers learn to ____ pressure.","opts":["inevitable","outstanding","feasible","cope with"],"a":3},{"id":"v108","cat":"vocab","q":"Which English word means this?","ar":"يحافظ على / يواصل","opts":["outstanding","sustain","awareness","genuine"],"a":1},{"id":"v109","cat":"vocab","q":"What does \"sustain\" mean?","opts":["متميز","يحفظ","يحافظ على / يواصل","قابل للتنفيذ"],"a":2,"rtl":true},{"id":"v110","cat":"vocab","q":"It is hard to ____ that level of energy all day.","opts":["sustain","anticipate","emphasize","persuade"],"a":0},{"id":"v111","cat":"vocab","q":"Which English word means this?","ar":"يقوّض / يضعف","opts":["persuade","undermine","outstanding","substantial"],"a":1},{"id":"v112","cat":"vocab","q":"What does \"undermine\" mean?","opts":["هدف / يهدف","غامض / ملتبس","ثابت / منتظم","يقوّض / يضعف"],"a":3,"rtl":true},{"id":"v113","cat":"vocab","q":"Which English word means this?","ar":"وعي / إدراك","opts":["awareness","emphasize","decline","cope with"],"a":0},{"id":"v114","cat":"vocab","q":"What does \"awareness\" mean?","opts":["بيئة","يراقب / يتابع","وعي / إدراك","يخصص"],"a":2,"rtl":true},{"id":"v115","cat":"vocab","q":"Reading builds cultural ____.","opts":["decline","reluctant","resilient","awareness"],"a":3},{"id":"v116","cat":"vocab","q":"Which English word means this?","ar":"يوضح","opts":["collaborate","feedback","justify","clarify"],"a":3},{"id":"v117","cat":"vocab","q":"What does \"clarify\" mean?","opts":["يوضح","مسؤول","يتفاوض","غامض / ملتبس"],"a":0,"rtl":true},{"id":"v118","cat":"vocab","q":"Could you ____ the instructions before we begin?","opts":["allocate","facilitate","prioritize","clarify"],"a":3},{"id":"v119","cat":"vocab","q":"Which English word means this?","ar":"كفء / متمكن","opts":["competent","evaluate","demonstrate","prioritize"],"a":0},{"id":"v120","cat":"vocab","q":"What does \"competent\" mean?","opts":["يُحسّن","كفء / متمكن","يحفّز","كافٍ"],"a":1,"rtl":true},{"id":"v121","cat":"vocab","q":"I am ____ in classroom management and lesson planning.","opts":["feedback","evaluate","initiative","competent"],"a":3},{"id":"v122","cat":"vocab","q":"Which English word means this?","ar":"يسهل","opts":["expertise","facilitate","relevant","convey"],"a":1},{"id":"v123","cat":"vocab","q":"What does \"facilitate\" mean?","opts":["يمتثل / يلتزم","يتحسّن في / يطوّر","يسهل","يقوّض / يضعف"],"a":2,"rtl":true},{"id":"v124","cat":"vocab","q":"Pair work can ____ discussion among shy learners.","opts":["consistent","expertise","feedback","facilitate"],"a":3},{"id":"v125","cat":"vocab","q":"Which English word means this?","ar":"ينفذ / يطبق","opts":["implement","negotiate","resolve","evaluate"],"a":0},{"id":"v126","cat":"vocab","q":"What does \"implement\" mean?","opts":["ينفذ / يطبق","يركّز","مبادرة","يعترف بـ"],"a":0,"rtl":true},{"id":"v127","cat":"vocab","q":"We will ____ the new teaching plan next week.","opts":["clarify","distinguish","consistent","implement"],"a":3},{"id":"v128","cat":"vocab","q":"Which English word means this?","ar":"مبادرة","opts":["relevant","allocate","initiative","flexible"],"a":2},{"id":"v129","cat":"vocab","q":"What does \"initiative\" mean?","opts":["حقيقي / صادق","وعي / إدراك","مبادرة","يتوقع"],"a":2,"rtl":true},{"id":"v130","cat":"vocab","q":"I showed ____ by creating extra revision materials.","opts":["collaborate","initiative","demonstrate","prioritize"],"a":1},{"id":"v131","cat":"vocab","q":"Which English word means this?","ar":"ثابت / منتظم","opts":["allocate","demonstrate","relevant","consistent"],"a":3},{"id":"v132","cat":"vocab","q":"What does \"consistent\" mean?","opts":["يتطلّب","ثابت / منتظم","غامض / ملتبس","يسهل"],"a":1,"rtl":true},{"id":"v133","cat":"vocab","q":"____ practice helps learners build better habits.","opts":["evaluate","expertise","consistent","allocate"],"a":2},{"id":"v134","cat":"vocab","q":"Which English word means this?","ar":"يوضح عمليا","opts":["clarify","convey","demonstrate","negotiate"],"a":2},{"id":"v135","cat":"vocab","q":"What does \"demonstrate\" mean?","opts":["ثابت / منتظم","تحدٍّ","يعبّر بوضوح","يوضح عمليا"],"a":3,"rtl":true},{"id":"v136","cat":"vocab","q":"Please ____ how to complete the first task.","opts":["implement","negotiate","allocate","demonstrate"],"a":3},{"id":"v137","cat":"vocab","q":"Which English word means this?","ar":"يقيم","opts":["evaluate","implement","competent","allocate"],"a":0},{"id":"v138","cat":"vocab","q":"What does \"evaluate\" mean?","opts":["يستوعب / يفهم","يوصل / ينقل المعنى","يقيم","يتعاون"],"a":2,"rtl":true},{"id":"v139","cat":"vocab","q":"I ____ each lesson and adjust my next plan.","opts":["clarify","distinguish","relevant","evaluate"],"a":3},{"id":"v140","cat":"vocab","q":"Which English word means this?","ar":"ملاحظات تقييمية","opts":["feedback","allocate","initiative","relevant"],"a":0},{"id":"v141","cat":"vocab","q":"What does \"feedback\" mean?","opts":["ملاحظات تقييمية","يتفاوض","متأصل / كامن","غامض / ملتبس"],"a":0,"rtl":true},{"id":"v142","cat":"vocab","q":"I give clear ____ so students know what to improve.","opts":["relevant","convey","feedback","flexible"],"a":2},{"id":"v143","cat":"vocab","q":"Which English word means this?","ar":"مرن / قابل للتعديل","opts":["clarify","competent","flexible","convey"],"a":2},{"id":"v144","cat":"vocab","q":"What does \"flexible\" mean?","opts":["كبير / جوهري","يحفّز","مرن / قابل للتعديل","يدعّم / يعزز"],"a":2,"rtl":true},{"id":"v145","cat":"vocab","q":"I am ____ and can teach different age groups.","opts":["flexible","negotiate","distinguish","implement"],"a":0},{"id":"v146","cat":"vocab","q":"Which English word means this?","ar":"يتفاوض","opts":["prioritize","demonstrate","resolve","negotiate"],"a":3},{"id":"v147","cat":"vocab","q":"What does \"negotiate\" mean?","opts":["يتكيّف / يعدّل","يستوعب / يفهم","يحقق","يتفاوض"],"a":3,"rtl":true},{"id":"v148","cat":"vocab","q":"Can we ____ the working hours before I accept?","opts":["negotiate","justify","feedback","collaborate"],"a":0},{"id":"v149","cat":"vocab","q":"Which English word means this?","ar":"يرتب حسب الأولوية","opts":["resolve","evaluate","collaborate","prioritize"],"a":3},{"id":"v150","cat":"vocab","q":"What does \"prioritize\" mean?","opts":["يُعتمد عليه","حقيقي / صادق","يرتب حسب الأولوية","قابل للتنفيذ"],"a":2,"rtl":true},{"id":"v151","cat":"vocab","q":"I ____ urgent tasks when my schedule is busy.","opts":["implement","relevant","prioritize","initiative"],"a":2},{"id":"v152","cat":"vocab","q":"Which English word means this?","ar":"ذو صلة","opts":["negotiate","relevant","consistent","implement"],"a":1},{"id":"v153","cat":"vocab","q":"What does \"relevant\" mean?","opts":["عقبة","يُحسّن","ذو صلة","يتكيّف / يعدّل"],"a":2,"rtl":true},{"id":"v154","cat":"vocab","q":"I use examples that are ____ to my students.","opts":["feedback","convey","demonstrate","relevant"],"a":3},{"id":"v155","cat":"vocab","q":"Which English word means this?","ar":"يحل","opts":["collaborate","resolve","facilitate","convey"],"a":1},{"id":"v156","cat":"vocab","q":"What does \"resolve\" mean?","opts":["كفء / فعّال","يتعاون","يعترف بـ","يحل"],"a":3,"rtl":true},{"id":"v157","cat":"vocab","q":"I listen to both sides to ____ classroom conflicts.","opts":["distinguish","resolve","prioritize","convey"],"a":1},{"id":"v158","cat":"vocab","q":"Which English word means this?","ar":"يتعاون","opts":["consistent","feedback","collaborate","facilitate"],"a":2},{"id":"v159","cat":"vocab","q":"What does \"collaborate\" mean?","opts":["يتعاون","يتحسّن في / يطوّر","فرصة","يقوّض / يضعف"],"a":0,"rtl":true},{"id":"v160","cat":"vocab","q":"I ____ with colleagues to prepare useful activities.","opts":["justify","collaborate","consistent","prioritize"],"a":1},{"id":"v161","cat":"vocab","q":"Which English word means this?","ar":"يخصص","opts":["justify","expertise","distinguish","allocate"],"a":3},{"id":"v162","cat":"vocab","q":"What does \"allocate\" mean?","opts":["عفوي / تلقائي","يتحسّن في / يطوّر","وعي / إدراك","يخصص"],"a":3,"rtl":true},{"id":"v163","cat":"vocab","q":"I ____ ten minutes to speaking practice in each lesson.","opts":["consistent","initiative","allocate","convey"],"a":2},{"id":"v164","cat":"vocab","q":"Which English word means this?","ar":"يميز بين","opts":["distinguish","feedback","implement","consistent"],"a":0},{"id":"v165","cat":"vocab","q":"What does \"distinguish\" mean?","opts":["إتقان / كفاءة لغوية","مبادرة","يميز بين","وعي / إدراك"],"a":2,"rtl":true},{"id":"v166","cat":"vocab","q":"Can you ____ between these two vowel sounds?","opts":["distinguish","clarify","competent","resolve"],"a":0},{"id":"v167","cat":"vocab","q":"Which English word means this?","ar":"يبرر","opts":["negotiate","implement","justify","consistent"],"a":2},{"id":"v168","cat":"vocab","q":"What does \"justify\" mean?","opts":["يبرر","مرن / سريع التعافي","طليق (في اللغة)","يراقب / يتابع"],"a":0,"rtl":true},{"id":"v169","cat":"vocab","q":"Ask students to ____ their answers with evidence.","opts":["prioritize","demonstrate","justify","convey"],"a":2},{"id":"v170","cat":"vocab","q":"Which English word means this?","ar":"يوصل / ينقل المعنى","opts":["consistent","flexible","convey","allocate"],"a":2},{"id":"v171","cat":"vocab","q":"What does \"convey\" mean?","opts":["يوصل / ينقل المعنى","عقبة","يُعتمد عليه","قيد / عائق"],"a":0,"rtl":true},{"id":"v172","cat":"vocab","q":"Pictures can ____ meaning without a translation.","opts":["expertise","collaborate","initiative","convey"],"a":3},{"id":"v173","cat":"vocab","q":"Which English word means this?","ar":"خبرة متخصصة","opts":["justify","expertise","flexible","demonstrate"],"a":1},{"id":"v174","cat":"vocab","q":"What does \"expertise\" mean?","opts":["خبرة متخصصة","كبير / جوهري","متأصل / كامن","يُعتمد عليه"],"a":0,"rtl":true},{"id":"v175","cat":"vocab","q":"I want to build my ____ in teaching young learners.","opts":["expertise","flexible","initiative","allocate"],"a":0},{"id":"v176","cat":"vocab","q":"Which English word means this?","ar":"يعزز / يحسّن","opts":["enhance","viable","integrate","inherent"],"a":0},{"id":"v177","cat":"vocab","q":"What does \"enhance\" mean?","opts":["يحافظ على / يواصل","يعزز / يحسّن","عفوي / تلقائي","يعترف بـ"],"a":1,"rtl":true},{"id":"v178","cat":"vocab","q":"Short videos can ____ learners' memory of new words.","opts":["diverse","ambiguous","enhance","integrate"],"a":2},{"id":"v179","cat":"vocab","q":"Which English word means this?","ar":"عقبة","opts":["obstacle","incorporate","proficiency","diverse"],"a":0},{"id":"v180","cat":"vocab","q":"What does \"obstacle\" mean?","opts":["حتمي / لا مفر منه","يحافظ على / يواصل","عقبة","يدمج / يُكامل"],"a":2,"rtl":true},{"id":"v181","cat":"vocab","q":"Large classes are an ____ to individual feedback.","opts":["enhance","obstacle","constraint","proficiency"],"a":1},{"id":"v182","cat":"vocab","q":"Which English word means this?","ar":"يدمج / يُدرج","opts":["proficiency","incorporate","enhance","ambiguous"],"a":1},{"id":"v183","cat":"vocab","q":"What does \"incorporate\" mean?","opts":["يتعامل مع / يتغلّب على","يدمج / يُدرج","قابل للتنفيذ","طليق (في اللغة)"],"a":1,"rtl":true},{"id":"v184","cat":"vocab","q":"I ____ games into every grammar lesson.","opts":["incorporate","diverse","spontaneous","contribute"],"a":0},{"id":"v185","cat":"vocab","q":"Which English word means this?","ar":"يساهم","opts":["articulate","incorporate","elaborate","contribute"],"a":3},{"id":"v186","cat":"vocab","q":"What does \"contribute\" mean?","opts":["يُقنع","يساهم","يُعتمد عليه","قابل للتنفيذ"],"a":1,"rtl":true},{"id":"v187","cat":"vocab","q":"Every student should ____ to the group discussion.","opts":["inherent","adequate","contribute","enhance"],"a":2},{"id":"v188","cat":"vocab","q":"Which English word means this?","ar":"يراقب / يتابع","opts":["monitor","viable","inherent","adequate"],"a":0},{"id":"v189","cat":"vocab","q":"What does \"monitor\" mean?","opts":["يراقب / يتابع","عفوي / تلقائي","يتوقع","يحفّز"],"a":0,"rtl":true},{"id":"v190","cat":"vocab","q":"I ____ each student's progress through short weekly quizzes.","opts":["monitor","reinforce","diverse","mitigate"],"a":0},{"id":"v191","cat":"vocab","q":"Which English word means this?","ar":"كافٍ / مناسب","opts":["monitor","viable","adequate","incorporate"],"a":2},{"id":"v192","cat":"vocab","q":"What does \"adequate\" mean?","opts":["كافٍ / مناسب","يتعاون","يعترف بـ","يوضح بالتفصيل"],"a":0,"rtl":true},{"id":"v193","cat":"vocab","q":"Ten minutes is not ____ time for a writing task.","opts":["diverse","comply","mitigate","adequate"],"a":3},{"id":"v194","cat":"vocab","q":"Which English word means this?","ar":"غامض / ملتبس","opts":["ambiguous","incorporate","elaborate","viable"],"a":0},{"id":"v195","cat":"vocab","q":"What does \"ambiguous\" mean?","opts":["ثابت / منتظم","غامض / ملتبس","قيد / عائق","يحل"],"a":1,"rtl":true},{"id":"v196","cat":"vocab","q":"The exam question was ____, so many students lost marks.","opts":["monitor","adequate","reinforce","ambiguous"],"a":3},{"id":"v197","cat":"vocab","q":"Which English word means this?","ar":"مترابط / متماسك","opts":["coherent","comply","articulate","integrate"],"a":0},{"id":"v198","cat":"vocab","q":"What does \"coherent\" mean?","opts":["إتقان / كفاءة لغوية","خبرة","ينفذ / يطبق","مترابط / متماسك"],"a":3,"rtl":true},{"id":"v199","cat":"vocab","q":"A ____ paragraph has one clear main idea.","opts":["spontaneous","coherent","elaborate","monitor"],"a":1},{"id":"v200","cat":"vocab","q":"Which English word means this?","ar":"يوضح بالتفصيل","opts":["inherent","elaborate","constraint","viable"],"a":1},{"id":"v201","cat":"vocab","q":"What does \"elaborate\" mean?","opts":["يدمج / يُدرج","يوضح بالتفصيل","يراقب / يتابع","يتعاون"],"a":1,"rtl":true},{"id":"v202","cat":"vocab","q":"Could you ____ on your answer with an example?","opts":["adequate","elaborate","monitor","constraint"],"a":1},{"id":"v203","cat":"vocab","q":"Which English word means this?","ar":"يدعّم / يعزز","opts":["reinforce","articulate","monitor","obstacle"],"a":0},{"id":"v204","cat":"vocab","q":"What does \"reinforce\" mean?","opts":["ينخفض / يرفض","يدمج / يُدرج","يركّز","يدعّم / يعزز"],"a":3,"rtl":true},{"id":"v205","cat":"vocab","q":"Regular revision will ____ what we learned in class.","opts":["reinforce","elaborate","viable","coherent"],"a":0},{"id":"v206","cat":"vocab","q":"Which English word means this?","ar":"متنوع","opts":["elaborate","constraint","coherent","diverse"],"a":3},{"id":"v207","cat":"vocab","q":"What does \"diverse\" mean?","opts":["خبرة","يوضح","كفء / متمكن","متنوع"],"a":3,"rtl":true},{"id":"v208","cat":"vocab","q":"I teach a ____ group of students with different levels.","opts":["ambiguous","diverse","incorporate","enhance"],"a":1},{"id":"v209","cat":"vocab","q":"Which English word means this?","ar":"قيد / عائق","opts":["comply","integrate","constraint","proficiency"],"a":2},{"id":"v210","cat":"vocab","q":"What does \"constraint\" mean?","opts":["خبرة متخصصة","يُقنع","طليق (في اللغة)","قيد / عائق"],"a":3,"rtl":true},{"id":"v211","cat":"vocab","q":"Time is the biggest ____ when planning a full course.","opts":["mitigate","constraint","articulate","ambiguous"],"a":1},{"id":"v212","cat":"vocab","q":"Which English word means this?","ar":"متأصل / كامن","opts":["spontaneous","reinforce","articulate","inherent"],"a":3},{"id":"v213","cat":"vocab","q":"What does \"inherent\" mean?","opts":["يتوقع","غامض / ملتبس","متأصل / كامن","يميز بين"],"a":2,"rtl":true},{"id":"v214","cat":"vocab","q":"Mistakes are an ____ part of learning a language.","opts":["monitor","inherent","articulate","contribute"],"a":1},{"id":"v215","cat":"vocab","q":"Which English word means this?","ar":"يدمج / يُكامل","opts":["mitigate","viable","proficiency","integrate"],"a":3},{"id":"v216","cat":"vocab","q":"What does \"integrate\" mean?","opts":["يدمج / يُكامل","كفء / متمكن","يطوّر / ينمّي","قابل للتنفيذ"],"a":0,"rtl":true},{"id":"v217","cat":"vocab","q":"We ____ speaking and listening in the same activity.","opts":["reinforce","contribute","diverse","integrate"],"a":3},{"id":"v218","cat":"vocab","q":"Which English word means this?","ar":"يخفف","opts":["mitigate","integrate","viable","obstacle"],"a":0},{"id":"v219","cat":"vocab","q":"What does \"mitigate\" mean?","opts":["يخفف","يعبّر بوضوح","كافٍ / مناسب","كافٍ"],"a":0,"rtl":true},{"id":"v220","cat":"vocab","q":"Clear instructions can ____ confusion in the classroom.","opts":["articulate","coherent","mitigate","adequate"],"a":2},{"id":"v221","cat":"vocab","q":"Which English word means this?","ar":"يمتثل / يلتزم","opts":["comply","spontaneous","articulate","integrate"],"a":0},{"id":"v222","cat":"vocab","q":"What does \"comply\" mean?","opts":["يدعّم / يعزز","يمتثل / يلتزم","يوضح","يرتب حسب الأولوية"],"a":1,"rtl":true},{"id":"v223","cat":"vocab","q":"All teachers must ____ with the school's safety rules.","opts":["mitigate","integrate","diverse","comply"],"a":3},{"id":"v224","cat":"vocab","q":"Which English word means this?","ar":"قابل للتطبيق","opts":["ambiguous","viable","contribute","obstacle"],"a":1},{"id":"v225","cat":"vocab","q":"What does \"viable\" mean?","opts":["قيد / عائق","قابل للتطبيق","يقيم","يمتثل / يلتزم"],"a":1,"rtl":true},{"id":"v226","cat":"vocab","q":"Online lessons are a ____ option for remote students.","opts":["elaborate","viable","articulate","inherent"],"a":1},{"id":"v227","cat":"vocab","q":"Which English word means this?","ar":"يعبّر بوضوح","opts":["articulate","viable","obstacle","ambiguous"],"a":0},{"id":"v228","cat":"vocab","q":"What does \"articulate\" mean?","opts":["يتفاوض","طليق (في اللغة)","يعبّر بوضوح","يلتزم"],"a":2,"rtl":true},{"id":"v229","cat":"vocab","q":"She can ____ complex ideas in simple English.","opts":["constraint","articulate","monitor","mitigate"],"a":1},{"id":"v230","cat":"vocab","q":"Which English word means this?","ar":"عفوي / تلقائي","opts":["monitor","inherent","diverse","spontaneous"],"a":3},{"id":"v231","cat":"vocab","q":"What does \"spontaneous\" mean?","opts":["قيد / عائق","يركّز","عفوي / تلقائي","ثابت / منتظم"],"a":2,"rtl":true},{"id":"v232","cat":"vocab","q":"The best speaking practice is ____, not memorized.","opts":["spontaneous","coherent","integrate","inherent"],"a":0},{"id":"v233","cat":"vocab","q":"Which English word means this?","ar":"إتقان / كفاءة لغوية","opts":["ambiguous","proficiency","constraint","elaborate"],"a":1},{"id":"v234","cat":"vocab","q":"What does \"proficiency\" mean?","opts":["يتطلّب","كافٍ","إتقان / كفاءة لغوية","يوصل / ينقل المعنى"],"a":2,"rtl":true},{"id":"v235","cat":"vocab","q":"Her ____ in English opened new job opportunities.","opts":["proficiency","elaborate","monitor","diverse"],"a":0},{"id":"e1","cat":"expr","q":"Why do you like your new friend?","expr":"Have a lot in common / get along well","opts":["Yes, she is very reliable.","They can play games and talk with them.","We have a lot in common, so we get along well.","We think differently, so let's agree to disagree politely."],"a":2},{"id":"e2","cat":"expr","q":"Do you get along well with your brother?","expr":"Have a lot in common / get along well","opts":["Yes, he never gets angry.","I want to be a doctor.","Yes, we have a lot in common.","To learn from a bad experience."],"a":2},{"id":"e3","cat":"expr","q":"Why don't they get along well?","expr":"Have a lot in common / get along well","opts":["The downside is that he's very stubborn about small things.","Yes, I lost a lot of money once.","Yes, I have four brothers.","They have nothing in common."],"a":3},{"id":"e4","cat":"expr","q":"What do you like about him?","expr":"Reliable","opts":["I am going to ask her out on a date tomorrow.","The good thing about him is that he's really reliable.","By saying no sometimes.","I like her because she has a great sense of humour."],"a":1},{"id":"e5","cat":"expr","q":"Can I trust my new colleague?","expr":"Reliable","opts":["We talk on video calls every Sunday.","I grew up in a small town near the sea.","Yes, she is very reliable.","They had different goals."],"a":2},{"id":"e6","cat":"expr","q":"What is a reliable friend?","expr":"Reliable","opts":["A friend who is always there when you need help.","Yes, I used to live there as a child.","Yes, his parents give him everything.","Unlike her sister, she's very easy-going and relaxed."],"a":0},{"id":"e7","cat":"expr","q":"What kind of people do you like?","expr":"Get straight to the point","opts":["We talk on video calls every Sunday.","They are relaxed and don't create problems.","I like people who get straight to the point.","Yes, I used to live there as a child."],"a":2},{"id":"e8","cat":"expr","q":"Why do people like the new manager?","expr":"Get straight to the point","opts":["Everyone says she's very down-to-earth and easy to talk to.","I like her because she has a great sense of humour.","He gets straight to the point in meetings.","According to my sister, he's a real people person."],"a":2},{"id":"e9","cat":"expr","q":"Can you get straight to the point, please?","expr":"Get straight to the point","opts":["Yes, they are honest and simple.","To learn from a bad experience.","Sure, I need your help with my homework.","They have nothing in common."],"a":2},{"id":"e10","cat":"expr","q":"What do you do on weekends?","expr":"Spend quality time","opts":["We enjoy spending quality time together on weekends.","Yes, he asked her out to dinner.","She feels that nobody is there for her.","It makes people happy and relaxed."],"a":0},{"id":"e11","cat":"expr","q":"How can parents spend quality time with children?","expr":"Spend quality time","opts":["The good thing about him is that he's really reliable.","They can play games and talk with them.","Yes, everything worked out well.","Yes, she is very reliable."],"a":1},{"id":"e12","cat":"expr","q":"Why is quality time important?","expr":"Spend quality time","opts":["I want to be a doctor.","It makes relationships stronger.","Loud music at night gets on my nerves.","The good thing about him is that he's really reliable."],"a":1},{"id":"e13","cat":"expr","q":"Why do you like her?","expr":"Have a great sense of humour","opts":["I like her because she has a great sense of humour.","My mother and my aunt look after her.","Yes, everything worked out well.","He gets straight to the point in meetings."],"a":0},{"id":"e14","cat":"expr","q":"Is your teacher funny?","expr":"Have a great sense of humour","opts":["Because she is outgoing and friendly.","She looks after the children while her husband works.","Yes, he has a great sense of humour.","Unlike her sister, she's very easy-going and relaxed."],"a":2},{"id":"e15","cat":"expr","q":"Why is a sense of humour important?","expr":"Have a great sense of humour","opts":["It makes people happy and relaxed.","Yes, I send him a message every month.","I like people who get straight to the point.","He is more outgoing than me."],"a":0},{"id":"e16","cat":"expr","q":"What is the problem with him?","expr":"Stubborn","opts":["No, so we agree to disagree.","The downside is that he's very stubborn about small things.","Sure, I need your help with my homework.","Yes, I send him a message every month."],"a":1},{"id":"e17","cat":"expr","q":"Why won't she change her mind?","expr":"Stubborn","opts":["Because she is very stubborn.","They have nothing in common.","My mother and my aunt look after her.","Yes, I used to live there as a child."],"a":0},{"id":"e18","cat":"expr","q":"Are you stubborn?","expr":"Stubborn","opts":["Yes, he is very down-to-earth.","Sometimes, when I know I'm right.","He's much more outgoing than his brother in every way.","I'll always be there for you, whatever happens in life."],"a":1},{"id":"e19","cat":"expr","q":"Why are you angry?","expr":"Get on someone's nerves","opts":["A little, but I'll do it.","It really gets on my nerves when people interrupt me.","Because she is outgoing and friendly.","Yes, he never gets angry."],"a":1},{"id":"e20","cat":"expr","q":"What gets on your nerves?","expr":"Get on someone's nerves","opts":["I learned the hard way that trust takes time.","He's much more outgoing than his brother in every way.","Loud music at night gets on my nerves.","Sometimes, when I know I'm right."],"a":2},{"id":"e21","cat":"expr","q":"Why does he get on her nerves?","expr":"Get on someone's nerves","opts":["Because she is outgoing and friendly.","He is always late.","According to my sister, he's a real people person.","She looks after the children while her husband works."],"a":1},{"id":"e22","cat":"expr","q":"How did you learn about trust?","expr":"Learn the hard way","opts":["Because she is very stubborn.","He is more outgoing than me.","Yes, he asked her out to dinner.","I learned the hard way that trust takes time."],"a":3},{"id":"e23","cat":"expr","q":"Did you learn about money the hard way?","expr":"Learn the hard way","opts":["Yes, they are honest and simple.","Yes, I used to live there as a child.","Yes, I lost a lot of money once.","They are relaxed and don't create problems."],"a":2},{"id":"e24","cat":"expr","q":"What does 'learn the hard way' mean?","expr":"Learn the hard way","opts":["Yes, everything worked out well.","To learn from a bad experience.","Sometimes, when I know I'm right.","Yes, we have a lot in common."],"a":1},{"id":"e25","cat":"expr","q":"What is important to you?","expr":"Family comes first","opts":["He is more outgoing than me.","It makes people happy and relaxed.","In my opinion, family comes first in every situation.","They can play games and talk with them."],"a":2},{"id":"e26","cat":"expr","q":"Why do you go home early?","expr":"Family comes first","opts":["I am going to ask her out on a date tomorrow.","Because family comes first.","We talk on video calls every Sunday.","My mother and my aunt look after her."],"a":1},{"id":"e27","cat":"expr","q":"Do you agree that family comes first?","expr":"Family comes first","opts":["Everyone says she's very down-to-earth and easy to talk to.","He's much more outgoing than his brother in every way.","According to the news, it will rain tomorrow.","Yes, family is always the most important."],"a":3},{"id":"e28","cat":"expr","q":"What do you think about friends and money?","expr":"As far as I'm concerned","opts":["I want to be a doctor.","He's much more outgoing than his brother in every way.","They have nothing in common.","As far as I'm concerned, friends matter more than money."],"a":3},{"id":"e29","cat":"expr","q":"Is the exam difficult?","expr":"As far as I'm concerned","opts":["I like people who get straight to the point.","As far as I'm concerned, it is easy.","Yes, his parents give him everything.","Because she is very stubborn."],"a":1},{"id":"e30","cat":"expr","q":"What do you think of the new rule?","expr":"As far as I'm concerned","opts":["Sure, no problem.","As far as I'm concerned, it's a good idea.","They are relaxed and don't create problems.","Sometimes, when I know I'm right."],"a":1},{"id":"e31","cat":"expr","q":"What do you do when you think differently?","expr":"Agree to disagree","opts":["By saying no sometimes.","We think differently, so let's agree to disagree politely.","I learned the hard way that trust takes time.","She feels that nobody is there for her."],"a":1},{"id":"e32","cat":"expr","q":"Do you and your friend have the same opinion?","expr":"Agree to disagree","opts":["We enjoy spending quality time together on weekends.","According to my sister, he's a real people person.","No, so we agree to disagree.","Yes, we have a lot in common."],"a":2},{"id":"e33","cat":"expr","q":"Why did they stop arguing?","expr":"Agree to disagree","opts":["It makes relationships stronger.","They agreed to disagree.","Yes, she is very reliable.","I am going to ask her out on a date tomorrow."],"a":1},{"id":"e34","cat":"expr","q":"What do people say about him?","expr":"According to","opts":["Yes, I lost a lot of money once.","Unlike her sister, she's very easy-going and relaxed.","I like her because she has a great sense of humour.","According to my sister, he's a real people person."],"a":3},{"id":"e35","cat":"expr","q":"What time does the train leave?","expr":"According to","opts":["My mother is always there for me.","He gets straight to the point in meetings.","According to the website, at six o'clock.","Because she is very stubborn."],"a":2},{"id":"e36","cat":"expr","q":"What is the weather going to be like?","expr":"According to","opts":["Yes, we have a lot in common.","Yes, they are honest and simple.","According to the news, it will rain tomorrow.","We get on really well with our new neighbours."],"a":2},{"id":"e37","cat":"expr","q":"Why does your cousin get everything?","expr":"Spoiled","opts":["My mother thinks he's a bit spoiled by everyone.","It really gets on my nerves when people interrupt me.","Yes, I lost a lot of money once.","They are relaxed and don't create problems."],"a":0},{"id":"e38","cat":"expr","q":"Is the child spoiled?","expr":"Spoiled","opts":["We talk on video calls every Sunday.","Yes, he asked her out to dinner.","I like her because she has a great sense of humour.","Yes, his parents give him everything."],"a":3},{"id":"e39","cat":"expr","q":"How can parents avoid spoiling children?","expr":"Spoiled","opts":["Yes, he asked her out to dinner.","Yes, I have four brothers.","They can play games and talk with them.","By saying no sometimes."],"a":3},{"id":"e40","cat":"expr","q":"What do people say about her?","expr":"Down-to-earth","opts":["Everyone says she's very down-to-earth and easy to talk to.","As far as I'm concerned, it's a good idea.","According to my sister, he's a real people person.","By saying no sometimes."],"a":0},{"id":"e41","cat":"expr","q":"Is the famous actor friendly?","expr":"Down-to-earth","opts":["I grew up in a small town near the sea.","Yes, he is very down-to-earth.","They are relaxed and don't create problems.","I'll always be there for you, whatever happens in life."],"a":1},{"id":"e42","cat":"expr","q":"Do you like down-to-earth people?","expr":"Down-to-earth","opts":["Yes, they are honest and simple.","Yes, he is very kind.","We think differently, so let's agree to disagree politely.","As far as I'm concerned, it's a good idea."],"a":0},{"id":"e43","cat":"expr","q":"Are the brothers similar?","expr":"More outgoing than","opts":["He is always late.","Unlike her sister, she's very easy-going and relaxed.","In my opinion, family comes first in every situation.","He's much more outgoing than his brother in every way."],"a":3},{"id":"e44","cat":"expr","q":"Who is more outgoing, you or your friend?","expr":"More outgoing than","opts":["We talk on video calls every Sunday.","He is more outgoing than me.","Yes, she is very reliable.","No, so we agree to disagree."],"a":1},{"id":"e45","cat":"expr","q":"Why does she have many friends?","expr":"More outgoing than","opts":["Because she is outgoing and friendly.","It makes relationships stronger.","According to the news, it will rain tomorrow.","I'm going to keep in touch with my friends after I move."],"a":0},{"id":"e46","cat":"expr","q":"How is her sister different?","expr":"Easy-going","opts":["A little, but I'll do it.","A friend who is always there when you need help.","Sure, no problem.","Unlike her sister, she's very easy-going and relaxed."],"a":3},{"id":"e47","cat":"expr","q":"Is your boss easy-going?","expr":"Easy-going","opts":["We have a lot in common, so we get along well.","Yes, he never gets angry.","I get on well with everyone in my class.","Yes, I lost a lot of money once."],"a":1},{"id":"e48","cat":"expr","q":"Why do people like easy-going friends?","expr":"Easy-going","opts":["A little, but I'll do it.","They are relaxed and don't create problems.","Their relationship didn't work out after a few months.","Yes, he is very kind."],"a":1},{"id":"e49","cat":"expr","q":"What was your childhood like?","expr":"Used to","opts":["Loud music at night gets on my nerves.","We think differently, so let's agree to disagree politely.","Because she is very stubborn.","I used to play outside with my friends every day."],"a":3},{"id":"e50","cat":"expr","q":"Did you use to live in Cairo?","expr":"Used to","opts":["We think differently, so let's agree to disagree politely.","Yes, he is very kind.","Yes, I used to live there as a child.","According to my sister, he's a real people person."],"a":2},{"id":"e51","cat":"expr","q":"What did your grandfather use to do?","expr":"Used to","opts":["According to the news, it will rain tomorrow.","He used to work on a farm.","We talk on video calls every Sunday.","The downside is that he's very stubborn about small things."],"a":1},{"id":"e52","cat":"expr","q":"Where did you grow up?","expr":"Grow up","opts":["I grew up in a small town near the sea.","Because she is very stubborn.","Yes, he asked her out to dinner.","A friend who is always there when you need help."],"a":0},{"id":"e53","cat":"expr","q":"What do you want to be when you grow up?","expr":"Grow up","opts":["A friend who is always there when you need help.","I want to be a doctor.","Yes, he has a great sense of humour.","It makes relationships stronger."],"a":1},{"id":"e54","cat":"expr","q":"Did you grow up in a big family?","expr":"Grow up","opts":["Yes, I have four brothers.","Yes, they are honest and simple.","Because family comes first.","No, so we agree to disagree."],"a":0},{"id":"e55","cat":"expr","q":"What happened with their relationship?","expr":"Work out (a relationship)","opts":["Yes, he asked her out to dinner.","Their relationship didn't work out after a few months.","We enjoy spending quality time together on weekends.","Everyone says she's very down-to-earth and easy to talk to."],"a":1},{"id":"e56","cat":"expr","q":"Did the plan work out?","expr":"Work out (a relationship)","opts":["Yes, he never gets angry.","Yes, he asked her out to dinner.","Yes, everything worked out well.","Yes, his parents give him everything."],"a":2},{"id":"e57","cat":"expr","q":"Why didn't it work out?","expr":"Work out (a relationship)","opts":["He gets straight to the point in meetings.","They are relaxed and don't create problems.","I'm going to keep in touch with my friends after I move.","They had different goals."],"a":3},{"id":"e58","cat":"expr","q":"Who looks after the children?","expr":"Look after","opts":["Yes, I used to live there as a child.","They are relaxed and don't create problems.","She looks after the children while her husband works.","As far as I'm concerned, it is easy."],"a":2},{"id":"e59","cat":"expr","q":"Can you look after my cat this weekend?","expr":"Look after","opts":["I want to be a doctor.","Sure, no problem.","They had different goals.","Yes, his parents give him everything."],"a":1},{"id":"e60","cat":"expr","q":"Who looks after your grandmother?","expr":"Look after","opts":["We enjoy spending quality time together on weekends.","I grew up in a small town near the sea.","My mother and my aunt look after her.","He used to work on a farm."],"a":2},{"id":"e61","cat":"expr","q":"How are your neighbours?","expr":"Get on well with","opts":["We get on really well with our new neighbours.","He used to work on a farm.","We enjoy spending quality time together on weekends.","I used to play outside with my friends every day."],"a":0},{"id":"e62","cat":"expr","q":"Do you get on well with your boss?","expr":"Get on well with","opts":["Everyone says she's very down-to-earth and easy to talk to.","Yes, they are honest and simple.","Yes, he is very kind.","I'll always be there for you, whatever happens in life."],"a":2},{"id":"e63","cat":"expr","q":"Who do you get on well with at school?","expr":"Get on well with","opts":["I get on well with everyone in my class.","Yes, his parents give him everything.","Yes, he has a great sense of humour.","Yes, he is very down-to-earth."],"a":0},{"id":"e64","cat":"expr","q":"What are your plans after you move?","expr":"Keep in touch","opts":["The good thing about him is that he's really reliable.","I'm going to keep in touch with my friends after I move.","To learn from a bad experience.","The downside is that he's very stubborn about small things."],"a":1},{"id":"e65","cat":"expr","q":"How do you keep in touch with your cousins?","expr":"Keep in touch","opts":["We talk on video calls every Sunday.","To learn from a bad experience.","We think differently, so let's agree to disagree politely.","Yes, he is very kind."],"a":0},{"id":"e66","cat":"expr","q":"Do you keep in touch with your old teacher?","expr":"Keep in touch","opts":["My mother and my aunt look after her.","Yes, I send him a message every month.","Because she is outgoing and friendly.","They have nothing in common."],"a":1},{"id":"e67","cat":"expr","q":"What are your plans for tomorrow?","expr":"Ask someone out","opts":["They have nothing in common.","My mother and my aunt look after her.","Yes, he is very kind.","I am going to ask her out on a date tomorrow."],"a":3},{"id":"e68","cat":"expr","q":"Did he ask her out?","expr":"Ask someone out","opts":["It really gets on my nerves when people interrupt me.","Yes, he asked her out to dinner.","We talk on video calls every Sunday.","He is always late."],"a":1},{"id":"e69","cat":"expr","q":"Are you nervous about asking her out?","expr":"Ask someone out","opts":["She feels that nobody is there for her.","It makes relationships stronger.","We enjoy spending quality time together on weekends.","A little, but I'll do it."],"a":3},{"id":"e70","cat":"expr","q":"What do you promise your best friend?","expr":"Be there for someone","opts":["Yes, we have a lot in common.","Their relationship didn't work out after a few months.","I'll always be there for you, whatever happens in life.","Yes, he never gets angry."],"a":2},{"id":"e71","cat":"expr","q":"Who is always there for you?","expr":"Be there for someone","opts":["He gets straight to the point in meetings.","He is always late.","Yes, I used to live there as a child.","My mother is always there for me."],"a":3},{"id":"e72","cat":"expr","q":"Why is she sad?","expr":"Be there for someone","opts":["It really gets on my nerves when people interrupt me.","She feels that nobody is there for her.","I used to play outside with my friends every day.","My mother thinks he's a bit spoiled by everyone."],"a":1},{"id":"e73","cat":"expr","q":"Why do you like online shopping?","expr":"Save money","opts":["It's easy to go over budget during sales.","Yes, I paid it yesterday.","Shopping online helps me save money.","You'll make a big financial decision one day."],"a":2},{"id":"e74","cat":"expr","q":"How can students save money?","expr":"Save money","opts":["Online shopping helps you get a good deal.","It helps me save money every month.","Yes, you will never use it.","They can cook at home and use the bus."],"a":3},{"id":"e75","cat":"expr","q":"Why are you not eating out this month?","expr":"Save money","opts":["No, I always think twice before buying expensive things.","I want to save money for a trip.","I usually pay by card, but sometimes in cash.","About two years."],"a":1},{"id":"e76","cat":"expr","q":"Why do you wait for the sales?","expr":"Get a good deal","opts":["I write down everything I spend.","We're going to pay off our debt next year.","Online shopping helps you get a good deal.","I'm saving up for a new laptop these days."],"a":2},{"id":"e77","cat":"expr","q":"Did you get a good deal on your phone?","expr":"Get a good deal","opts":["She wasted money on things she didn't need.","I usually pay by card, but sometimes in cash.","Yes, I got it for half the price.","I'm saving up for a trip to Turkey."],"a":2},{"id":"e78","cat":"expr","q":"How can I get a good deal?","expr":"Get a good deal","opts":["You'll make a big financial decision one day.","It takes time, but it is possible.","She is saving up for her wedding.","Compare prices in different shops first."],"a":3},{"id":"e79","cat":"expr","q":"How can I start saving?","expr":"Build savings","opts":["My sister thinks we should cut down on spending.","Small monthly amounts help you build savings.","We went over budget because of the food.","Sorry, we only take cash."],"a":1},{"id":"e80","cat":"expr","q":"Why are you putting money in the bank?","expr":"Build savings","opts":["I write down everything I spend.","I thought twice before buying it, and it was too expensive.","I want to build savings for the future.","A phone is a necessity, but a gold watch is a luxury item."],"a":2},{"id":"e81","cat":"expr","q":"Is it easy to build savings?","expr":"Build savings","opts":["Shopping online helps me save money.","I usually pay by card, but sometimes in cash.","Yes, to buy a small apartment.","It takes time, but it is possible."],"a":3},{"id":"e82","cat":"expr","q":"How does the app help you?","expr":"Stay within budget","opts":["They should spend less than they earn.","A budgeting app helps you stay within budget.","I'm saving up for a new laptop these days.","They can buy only what they need."],"a":1},{"id":"e83","cat":"expr","q":"Can you buy this laptop?","expr":"Stay within budget","opts":["It's easy to spend too much with a credit card.","No, I need to stay within budget.","No, it is very hard for me.","Shopping online helps me save money."],"a":1},{"id":"e84","cat":"expr","q":"How do you stay within budget?","expr":"Stay within budget","opts":["We pay the bills at the beginning of every month.","He asked for a refund the next day.","I write down everything I spend.","Yes, to buy a small apartment."],"a":2},{"id":"e85","cat":"expr","q":"Why is a credit card dangerous?","expr":"Spend too much","opts":["It's easy to spend too much with a credit card.","It takes time, but it is possible.","Online shopping helps you get a good deal.","He's in debt because he used his credit card too much."],"a":0},{"id":"e86","cat":"expr","q":"Why is he always broke?","expr":"Spend too much","opts":["She wasted money on things she didn't need.","Because he spends too much on clothes.","Use a website that shows prices from different shops.","For emergencies and future plans."],"a":1},{"id":"e87","cat":"expr","q":"Did you buy a lot at the mall?","expr":"Spend too much","opts":["A budgeting app helps you stay within budget.","Yes, I set a budget of five thousand pounds.","Yes, I think I spent too much.","They can cook at home and use the bus."],"a":2},{"id":"e88","cat":"expr","q":"Why are sales dangerous?","expr":"Go over budget","opts":["I want to build savings for the future.","It's easy to go over budget during sales.","My dad says it's important to stick to a budget.","I don't want to waste money."],"a":1},{"id":"e89","cat":"expr","q":"Did you buy the new sofa?","expr":"Go over budget","opts":["It helps me save money every month.","Sorry, we only take cash.","No, it would make us go over budget.","My sister thinks we should cut down on spending."],"a":2},{"id":"e90","cat":"expr","q":"What happened with the wedding costs?","expr":"Go over budget","opts":["They should spend less than they earn.","Yes, it costs more than my monthly rent.","We went over budget because of the food.","Use a website that shows prices from different shops."],"a":2},{"id":"e91","cat":"expr","q":"Why is he worried about money?","expr":"Be in debt","opts":["I asked for a refund because the shoes were too small.","He's in debt because he used his credit card too much.","I thought twice before buying it, and it was too expensive.","She wasted money on things she didn't need."],"a":1},{"id":"e92","cat":"expr","q":"How can people avoid being in debt?","expr":"Be in debt","opts":["Yes, you will never use it.","They should spend less than they earn.","No, I always think twice before buying expensive things.","Think carefully and ask for advice."],"a":1},{"id":"e93","cat":"expr","q":"Is your friend still in debt?","expr":"Be in debt","opts":["You'll make a big financial decision one day.","Yes, but he is paying a little every month.","We went over budget because of the food.","Yes, you will never use it."],"a":1},{"id":"e94","cat":"expr","q":"What advice do you give before shopping?","expr":"Set priorities","opts":["I'm going to set a budget for next month.","I don't want to waste money.","A phone is a necessity, but a gold watch is a luxury item.","In my opinion, you should set priorities before you spend."],"a":3},{"id":"e95","cat":"expr","q":"How do you plan your money?","expr":"Set priorities","opts":["I set priorities and buy the important things first.","No, I need to stay within budget.","It can be, if you can't pay it back.","We went over budget because of the food."],"a":0},{"id":"e96","cat":"expr","q":"Why is it important to set priorities?","expr":"Set priorities","opts":["So you don't waste money on things you don't need.","It's easy to go over budget during sales.","Yes, if you keep the receipt.","Buying my first car."],"a":0},{"id":"e97","cat":"expr","q":"Do you buy expensive things quickly?","expr":"Think twice before buying","opts":["My dad says it's important to stick to a budget.","He took out a loan to buy a new car.","Compare prices in different shops first.","No, I always think twice before buying expensive things."],"a":3},{"id":"e98","cat":"expr","q":"What should I do before buying a car?","expr":"Think twice before buying","opts":["Because prices are higher these days.","No, I need to stay within budget.","You'll make a big financial decision one day.","Think twice before buying it."],"a":3},{"id":"e99","cat":"expr","q":"Why did you not buy the watch?","expr":"Think twice before buying","opts":["Small monthly amounts help you build savings.","I thought twice before buying it, and it was too expensive.","I'm saving up for a trip to Turkey.","Sorry, we only take cash."],"a":1},{"id":"e100","cat":"expr","q":"Why is shopping hard during sales?","expr":"Resist temptation","opts":["Because prices are higher these days.","They should spend less than they earn.","Yes, I paid it yesterday.","I think it's hard to resist temptation when everything is on sale."],"a":3},{"id":"e101","cat":"expr","q":"Can you resist temptation in the sweets shop?","expr":"Resist temptation","opts":["We went over budget because of the food.","They can cook at home and use the bus.","Buying my first car.","No, it is very hard for me."],"a":3},{"id":"e102","cat":"expr","q":"How can I resist temptation online?","expr":"Resist temptation","opts":["It's easy to spend too much with a credit card.","My dad says it's important to stick to a budget.","Delete the shopping apps from your phone.","Think carefully and ask for advice."],"a":2},{"id":"e103","cat":"expr","q":"What does your dad say about money?","expr":"Stick to a budget","opts":["For emergencies and future plans.","No, I need to stay within budget.","They can cook at home and use the bus.","My dad says it's important to stick to a budget."],"a":3},{"id":"e104","cat":"expr","q":"Why do you stick to a budget?","expr":"Stick to a budget","opts":["I usually pay by card, but sometimes in cash.","It helps me save money every month.","No, it is very hard for me.","My mom always tells me to put money aside every month."],"a":1},{"id":"e105","cat":"expr","q":"Is it hard to stick to a budget?","expr":"Stick to a budget","opts":["It can be, if you can't pay it back.","Yes, especially at the end of the month.","I want to save money for a trip.","Think carefully and ask for advice."],"a":1},{"id":"e106","cat":"expr","q":"What does your sister think we should do?","expr":"Cut down on spending","opts":["Use a website that shows prices from different shops.","My sister thinks we should cut down on spending.","You'll make a big financial decision one day.","No, I always think twice before buying expensive things."],"a":1},{"id":"e107","cat":"expr","q":"How can families cut down on spending?","expr":"Cut down on spending","opts":["They can buy only what they need.","I'm saving up for a trip to Turkey.","A budgeting app helps you stay within budget.","No, it is very hard for me."],"a":0},{"id":"e108","cat":"expr","q":"Why are you cutting down on spending?","expr":"Cut down on spending","opts":["I want to build savings for the future.","Because prices are higher these days.","My dad says it's important to stick to a budget.","For emergencies and future plans."],"a":1},{"id":"e109","cat":"expr","q":"What does your mom always tell you?","expr":"Put money aside","opts":["Because you will feel free and save money.","I don't want to waste money.","You'll make a big financial decision one day.","My mom always tells me to put money aside every month."],"a":3},{"id":"e110","cat":"expr","q":"How much do you put aside?","expr":"Put money aside","opts":["It takes time, but it is possible.","I want to save money for a trip.","I put aside ten percent of my salary.","Sorry, we only take cash."],"a":2},{"id":"e111","cat":"expr","q":"Why should I put money aside?","expr":"Put money aside","opts":["He took out a loan to buy a new car.","No, it is very hard for me.","For emergencies and future plans.","My dad says it's important to stick to a budget."],"a":2},{"id":"e112","cat":"expr","q":"Which is better, cash or card?","expr":"Pay in cash / pay by card","opts":["It takes time, but it is possible.","Paying in cash is easier to control than paying by card.","I put aside ten percent of my salary.","It helps me save money every month."],"a":1},{"id":"e113","cat":"expr","q":"How do you usually pay?","expr":"Pay in cash / pay by card","opts":["Because prices are higher these days.","I want to save money for a trip.","To compare prices and find the best one.","I usually pay by card, but sometimes in cash."],"a":3},{"id":"e114","cat":"expr","q":"Can I pay by card here?","expr":"Pay in cash / pay by card","opts":["She is saving up for her wedding.","Sorry, we only take cash.","I put aside ten percent of my salary.","My mom always tells me to put money aside every month."],"a":1},{"id":"e115","cat":"expr","q":"Is a phone important?","expr":"A necessity / a luxury item","opts":["Yes, I paid it yesterday.","A phone is a necessity, but a gold watch is a luxury item.","I think it's hard to resist temptation when everything is on sale.","I don't want to waste money."],"a":1},{"id":"e116","cat":"expr","q":"Is a car a necessity for you?","expr":"A necessity / a luxury item","opts":["They should spend less than they earn.","Yes, because I live far from work.","I'm going to set a budget for next month.","Because he spends too much on clothes."],"a":1},{"id":"e117","cat":"expr","q":"Is this bag a luxury item?","expr":"A necessity / a luxury item","opts":["Yes, I paid it yesterday.","We pay the bills at the beginning of every month.","Yes, it costs more than my monthly rent.","A budgeting app helps you stay within budget."],"a":2},{"id":"e118","cat":"expr","q":"Why did you go back to the shop?","expr":"Ask for a refund","opts":["I asked for a refund because the shoes were too small.","My sister thinks we should cut down on spending.","Yes, it costs more than my monthly rent.","It takes time, but it is possible."],"a":0},{"id":"e119","cat":"expr","q":"Can I ask for a refund?","expr":"Ask for a refund","opts":["For emergencies and future plans.","Yes, because I live far from work.","Sorry, we only take cash.","Yes, if you keep the receipt."],"a":3},{"id":"e120","cat":"expr","q":"What did he do with the broken phone?","expr":"Ask for a refund","opts":["He asked for a refund the next day.","I thought twice before buying it, and it was too expensive.","I set priorities and buy the important things first.","Yes, I got it for half the price."],"a":0},{"id":"e121","cat":"expr","q":"What did she do with her salary?","expr":"Waste money","opts":["It's easy to go over budget during sales.","I want to save money for a trip.","She wasted money on things she didn't need.","Yes, to buy a small apartment."],"a":2},{"id":"e122","cat":"expr","q":"Why do you never buy snacks?","expr":"Waste money","opts":["They can cook at home and use the bus.","Delete the shopping apps from your phone.","I don't want to waste money.","My mom always tells me to put money aside every month."],"a":2},{"id":"e123","cat":"expr","q":"Is it a waste of money?","expr":"Waste money","opts":["It can be, if you can't pay it back.","Because you will feel free and save money.","He asked for a refund the next day.","Yes, you will never use it."],"a":3},{"id":"e124","cat":"expr","q":"How did he buy his new car?","expr":"Take out a loan","opts":["We pay the bills at the beginning of every month.","He took out a loan to buy a new car.","Think carefully and ask for advice.","I want to build savings for the future."],"a":1},{"id":"e125","cat":"expr","q":"Are you going to take out a loan?","expr":"Take out a loan","opts":["Paying in cash is easier to control than paying by card.","My dad says it's important to stick to a budget.","My father pays them online.","Yes, to buy a small apartment."],"a":3},{"id":"e126","cat":"expr","q":"Is it risky to take out a loan?","expr":"Take out a loan","opts":["Online shopping helps you get a good deal.","Sorry, we only take cash.","About two years.","It can be, if you can't pay it back."],"a":3},{"id":"e127","cat":"expr","q":"What are you doing these days?","expr":"Save up for","opts":["I'm saving up for a new laptop these days.","No, it would make us go over budget.","They can cook at home and use the bus.","He asked for a refund the next day."],"a":0},{"id":"e128","cat":"expr","q":"Why is she working extra hours?","expr":"Save up for","opts":["My father pays them online.","So you don't waste money on things you don't need.","My dad says it's important to stick to a budget.","She is saving up for her wedding."],"a":3},{"id":"e129","cat":"expr","q":"What are you saving up for?","expr":"Save up for","opts":["My dad says it's important to stick to a budget.","Yes, I paid it yesterday.","It's easy to spend too much with a credit card.","I'm saving up for a trip to Turkey."],"a":3},{"id":"e130","cat":"expr","q":"When do you pay the bills?","expr":"Pay the bills","opts":["Compare prices in different shops first.","We pay the bills at the beginning of every month.","Yes, I set a budget of five thousand pounds.","My dad says it's important to stick to a budget."],"a":1},{"id":"e131","cat":"expr","q":"Who pays the bills at your house?","expr":"Pay the bills","opts":["Because prices are higher these days.","To compare prices and find the best one.","My father pays them online.","We're going to pay off our debt next year."],"a":2},{"id":"e132","cat":"expr","q":"Did you pay the electricity bill?","expr":"Pay the bills","opts":["Use a website that shows prices from different shops.","Yes, I paid it yesterday.","I don't want to waste money.","Paying in cash is easier to control than paying by card."],"a":1},{"id":"e133","cat":"expr","q":"What do you do before you buy anything?","expr":"Compare prices","opts":["Delete the shopping apps from your phone.","I always compare prices before I buy anything.","Yes, I paid it yesterday.","Yes, to buy a small apartment."],"a":1},{"id":"e134","cat":"expr","q":"How can I compare prices easily?","expr":"Compare prices","opts":["He asked for a refund the next day.","Because he spends too much on clothes.","We're going to pay off our debt next year.","Use a website that shows prices from different shops."],"a":3},{"id":"e135","cat":"expr","q":"Why did you go to three shops?","expr":"Compare prices","opts":["To compare prices and find the best one.","Because prices are higher these days.","They can buy only what they need.","No, it is very hard for me."],"a":0},{"id":"e136","cat":"expr","q":"What are your plans for next month?","expr":"Set a budget","opts":["I thought twice before buying it, and it was too expensive.","About two years.","I'm going to set a budget for next month.","They can cook at home and use the bus."],"a":2},{"id":"e137","cat":"expr","q":"Why should families set a budget?","expr":"Set a budget","opts":["It helps them control their money.","I think it's hard to resist temptation when everything is on sale.","It's easy to spend too much with a credit card.","Shopping online helps me save money."],"a":0},{"id":"e138","cat":"expr","q":"Did you set a budget for the trip?","expr":"Set a budget","opts":["Think carefully and ask for advice.","Compare prices in different shops first.","Yes, I set a budget of five thousand pounds.","You'll make a big financial decision one day."],"a":2},{"id":"e139","cat":"expr","q":"What are your plans for next year?","expr":"Pay off a debt","opts":["We're going to pay off our debt next year.","Paying in cash is easier to control than paying by card.","My mom always tells me to put money aside every month.","My dad says it's important to stick to a budget."],"a":0},{"id":"e140","cat":"expr","q":"How long will it take to pay off the debt?","expr":"Pay off a debt","opts":["No, it would make us go over budget.","Yes, if you keep the receipt.","About two years.","I'm saving up for a trip to Turkey."],"a":2},{"id":"e141","cat":"expr","q":"Why is it good to pay off a debt early?","expr":"Pay off a debt","opts":["Yes, to buy a small apartment.","She is saving up for her wedding.","Because you will feel free and save money.","I think it's hard to resist temptation when everything is on sale."],"a":2},{"id":"e142","cat":"expr","q":"What will happen one day?","expr":"Make a financial decision","opts":["He asked for a refund the next day.","It's easy to spend too much with a credit card.","Yes, to buy a small apartment.","You'll make a big financial decision one day."],"a":3},{"id":"e143","cat":"expr","q":"What was your biggest financial decision?","expr":"Make a financial decision","opts":["It can be, if you can't pay it back.","No, I need to stay within budget.","Yes, I think I spent too much.","Buying my first car."],"a":3},{"id":"e144","cat":"expr","q":"How should you make a financial decision?","expr":"Make a financial decision","opts":["Yes, but he is paying a little every month.","Yes, especially at the end of the month.","Think carefully and ask for advice.","I think it's hard to resist temptation when everything is on sale."],"a":2},{"id":"g1","cat":"grammar","q":"Take an umbrella! It ____ rain later.","opts":["might","mights","might to"],"a":0},{"id":"g2","cat":"grammar","q":"Is there ____ in the classroom right now?","opts":["someone","anyone","no one"],"a":1},{"id":"g3","cat":"grammar","q":"Everyone ____ excited about the school trip tomorrow.","opts":["is","are","were"],"a":0},{"id":"g4","cat":"grammar","q":"I looked for my keys ____ , but I couldn't find them.","opts":["everywhere","anywhere","nowhere"],"a":0},{"id":"g5","cat":"grammar","q":"There is ____ rubbish on the beach.","opts":["too many","too much","enough"],"a":1},{"id":"g6","cat":"grammar","q":"Did you ____ to the nature park last weekend?","opts":["went","go","going"],"a":1},{"id":"g7","cat":"grammar","q":"We haven't got ____ in our town.","opts":["trees enough","enough trees","too much trees"],"a":1},{"id":"g8","cat":"grammar","q":"Have you ____ seen a firework display?","opts":["ever","never","yet"],"a":0},{"id":"g9","cat":"grammar","q":"I haven't bought the birthday present ____ .","opts":["already","yet","ever"],"a":1},{"id":"g10","cat":"grammar","q":"My sister has ____ written all the invitations; they are ready!","opts":["already","yet","never"],"a":0},{"id":"g11","cat":"grammar","q":"I was reading a comic when my friend ____ me.","opts":["called","was calling","calls"],"a":0},{"id":"g12","cat":"grammar","q":"While they ____ tennis, it began to rain.","opts":["played","were playing","play"],"a":1},{"id":"g13","cat":"grammar","q":"We have lived in this house ____ six years.","opts":["for","since","yet"],"a":0},{"id":"g14","cat":"grammar","q":"She has known her best friend ____ 2021.","opts":["for","since","from"],"a":1},{"id":"g15","cat":"grammar","q":"\"I forgot my pen!\" — \"Don't worry, I ____ lend you mine.\"","opts":["am going to","will","was"],"a":1},{"id":"g16","cat":"grammar","q":"He wore his warmest boots ____ the ground was covered in ice.","opts":["so","because","but"],"a":1},{"id":"g17","cat":"grammar","q":"The road was very icy, ____ the bus arrived late.","opts":["because","so","while"],"a":1},{"id":"g18","cat":"grammar","q":"I promise I ____ forget to bring your scarf tomorrow.","opts":["won't","didn't","don't"],"a":0},{"id":"g19","cat":"grammar","q":"Your brother plays the guitar, ____ ?","opts":["does he","doesn't he","isn't he"],"a":1},{"id":"g20","cat":"grammar","q":"We didn't miss the train, ____ ?","opts":["did we","didn't we","were we"],"a":0},{"id":"g21","cat":"grammar","q":"\"I have won first prize!\" — \" ____ ? That's amazing!\"","opts":["Have you","Haven't you","Do you"],"a":0},{"id":"g22","cat":"grammar","q":"They are working on a new project, ____ ?","opts":["are they","aren't they","don't they"],"a":1},{"id":"g23","cat":"grammar","q":"Scissors are used for ____ paper.","opts":["cut","cutting","to cut"],"a":1},{"id":"g24","cat":"grammar","q":"This stone tool was used to ____ fire long ago.","opts":["make","making","made"],"a":0},{"id":"g25","cat":"grammar","q":"Oh no! Someone has ____ the museum vase.","opts":["broke","broken","breaking"],"a":1},{"id":"g26","cat":"grammar","q":"Have you ever ____ a go-kart?","opts":["drove","drive","driven"],"a":2},{"id":"g27","cat":"grammar","q":"We have bought the tickets; we ____ visit the space museum on Friday.","opts":["will","are going to","did"],"a":1},{"id":"g28","cat":"grammar","q":"Look at that rocket! It ____ launch in ten seconds!","opts":["will","is going to","was"],"a":1},{"id":"g29","cat":"grammar","q":"While the astronaut ____ out of the window, he saw a bright star.","opts":["looked","was looking","looks"],"a":1},{"id":"g30","cat":"grammar","q":"Mmm! This soup smells ____ fresh tomatoes.","opts":["like","as","to"],"a":0},{"id":"g31","cat":"grammar","q":"That scarf feels very ____ .","opts":["soft","like soft","softly"],"a":0},{"id":"g32","cat":"grammar","q":"The funny movie made everyone ____ .","opts":["laughing","happy","to happy"],"a":1},{"id":"g33","cat":"grammar","q":"Your new song sounds ____ !","opts":["great","like great","greatly"],"a":0},{"id":"g34","cat":"grammar","q":"Last week, we ____ the new library in our town.","opts":["checking","check","checked","checks"],"a":2},{"id":"g35","cat":"grammar","q":"The water ____ slowly under the old bridge yesterday.","opts":["flow","flowd","flowing","flowed"],"a":3},{"id":"g36","cat":"grammar","q":"After the heavy rain yesterday, the water ____ the whole garden.","opts":["flooded","flow","flowed","flood"],"a":0},{"id":"g37","cat":"grammar","q":"Last month, the farmer ____ the seeds in a warm, dry place.","opts":["keep","kept","keeped","keeps"],"a":1},{"id":"g38","cat":"grammar","q":"My brother ____ his schoolbag to the lesson yesterday.","opts":["bring","bringed","brings","brought"],"a":3},{"id":"g39","cat":"grammar","q":"The workers ____ a new school in our village last year.","opts":["builded","build","built","building"],"a":2},{"id":"g40","cat":"grammar","q":"The doctor ____ the sick child at the hospital yesterday.","opts":["treat","treatd","treated","treating"],"a":2},{"id":"g41","cat":"grammar","q":"The teacher ____ the art competition fairly last week.","opts":["judged","judge","judgeed","judging"],"a":0},{"id":"g42","cat":"grammar","q":"The brave soldiers ____ for their country many years ago.","opts":["fight","fighted","fighting","fought"],"a":3},{"id":"g43","cat":"grammar","q":"She ____ the old newspapers yesterday morning.","opts":["threw away","throw away","throwed away","thrown away"],"a":0},{"id":"g44","cat":"grammar","q":"Choose the correct sentence.","opts":["The river flowd slowly yesterday.","The river flowed slowly yesterday.","The river flow slowly yesterday.","The river flowing slowly yesterday."],"a":1},{"id":"g45","cat":"grammar","q":"Choose the correct sentence.","opts":["The heavy rain flood the streets last night.","The heavy rain floodded the streets last night.","The heavy rain flooded the streets last night.","The heavy rain flooding the streets last night."],"a":2},{"id":"g46","cat":"grammar","q":"Choose the correct sentence.","opts":["The nurse treated the boy kindly.","The nurse treat the boy kindly.","The nurse treatd the boy kindly.","The nurse treating the boy kindly."],"a":0},{"id":"g47","cat":"grammar","q":"Choose the correct sentence.","opts":["They builded a new house last year.","They built a new house last year.","They build a new house last year.","They building a new house last year."],"a":1},{"id":"g48","cat":"grammar","q":"Choose the correct sentence.","opts":["He keeped his promise to his friend.","He keep his promise to his friend.","He kepted his promise to his friend.","He kept his promise to his friend."],"a":3}];</script>
+<script>/* Tiny MQTT 3.1.1 client over WebSocket (QoS 0 only). Works in browsers and Node 22+. */
+(function (root) {
+  var enc = new TextEncoder();
+  var dec = new TextDecoder();
+
+  function utf8(s) {
+    var b = enc.encode(s);
+    var out = new Uint8Array(2 + b.length);
+    out[0] = (b.length >> 8) & 255;
+    out[1] = b.length & 255;
+    out.set(b, 2);
+    return out;
+  }
+
+  function varint(n) {
+    var out = [];
+    do {
+      var b = n % 128;
+      n = Math.floor(n / 128);
+      if (n > 0) b = b | 128;
+      out.push(b);
+    } while (n > 0);
+    return out;
+  }
+
+  function concat(parts) {
+    var len = 0, i;
+    for (i = 0; i < parts.length; i++) len += parts[i].length;
+    var out = new Uint8Array(len), off = 0;
+    for (i = 0; i < parts.length; i++) { out.set(parts[i], off); off += parts[i].length; }
+    return out;
+  }
+
+  function packet(header, body) {
+    var vh = varint(body.length);
+    var out = new Uint8Array(1 + vh.length + body.length);
+    out[0] = header;
+    out.set(vh, 1);
+    out.set(body, 1 + vh.length);
+    return out;
+  }
+
+  function Mqtt(opts) {
+    this.brokers = opts.brokers;
+    this.clientId = opts.clientId;
+    this.onstatus = opts.onstatus || function () {};
+    this.onmessage = opts.onmessage || function () {};
+    this.index = 0;
+    this.ws = null;
+    this.connected = false;
+    this.pid = 0;
+    this.subs = [];
+    this.buf = new Uint8Array(0);
+    this.retry = 0;
+    this.tries = 0;
+    this.timer = null;
+    this.pingTimer = null;
+    this.closed = false;
+    this.reconnectTimer = null;
+  }
+
+  Mqtt.prototype.connect = function () {
+    var self = this;
+    if (self.closed) return;
+    var url = self.brokers[self.index % self.brokers.length];
+    self.onstatus('connecting', url);
+    var ws;
+    try {
+      ws = new WebSocket(url, ['mqtt']);
+    } catch (e) {
+      self.fail();
+      return;
+    }
+    try { ws.binaryType = 'arraybuffer'; } catch (e) {}
+    self.ws = ws;
+
+    var settled = false;
+    self.openTimer = setTimeout(function () {
+      if (!settled) { settled = true; try { ws.close(); } catch (e) {} self.fail(); }
+    }, 8000);
+
+    ws.onopen = function () {
+      var body = concat([
+        new Uint8Array([0, 4, 77, 81, 84, 84, 4, 0x02, 0, 60]),
+        utf8(self.clientId)
+      ]);
+      try { ws.send(packet(0x10, body)); } catch (e) { self.fail(); }
+    };
+    ws.onerror = function () {
+      if (!settled) { settled = true; clearTimeout(self.openTimer); self.fail(); }
+    };
+    ws.onclose = function () {
+      clearTimeout(self.openTimer);
+      var was = self.connected;
+      self.connected = false;
+      clearInterval(self.pingTimer);
+      if (!settled) { settled = true; self.fail(); return; }
+      if (self.closed) return;
+      if (was) {
+        self.onstatus('offline', url);
+        self.scheduleReconnect();
+      }
+    };
+    ws.onmessage = function (ev) {
+      var chunk = new Uint8Array(ev.data);
+      self.buf = concat([self.buf, chunk]);
+      self.drain();
+    };
+  };
+
+  Mqtt.prototype.fail = function () {
+    if (this.closed) return;
+    this.index++;
+    this.tries++;
+    this.onstatus('offline', this.brokers[this.index % this.brokers.length]);
+    this.scheduleReconnect();
+  };
+
+  Mqtt.prototype.scheduleReconnect = function () {
+    var self = this;
+    if (self.closed || self.reconnectTimer) return;
+    var wait = Math.min(1000 * Math.pow(1.6, Math.min(self.tries, 6)), 15000);
+    self.tries++;
+    self.reconnectTimer = setTimeout(function () {
+      self.reconnectTimer = null;
+      self.connect();
+    }, wait);
+  };
+
+  Mqtt.prototype.drain = function () {
+    var b = this.buf, off = 0;
+    while (off < b.length) {
+      if (b.length - off < 2) break;
+      var mult = 1, len = 0, i = off + 1, byte;
+      do {
+        if (i >= b.length) return;
+        byte = b[i];
+        len += (byte & 127) * mult;
+        mult *= 128;
+        i++;
+      } while (byte & 128);
+      var total = (i - off) + len;
+      if (b.length - off < total) break;
+      var header = b[off];
+      var body = b.subarray(i, i + len);
+      this.handle(header, body);
+      off += total;
+    }
+    this.buf = b.subarray(off);
+  };
+
+  Mqtt.prototype.handle = function (header, body) {
+    var type = header >> 4;
+    var self = this;
+    if (type === 2) { // CONNACK
+      var rc = body.length > 1 ? body[1] : 0;
+      if (rc !== 0) { this.fail(); return; }
+      clearTimeout(this.openTimer);
+      this.connected = true;
+      this.tries = 0;
+      this.onstatus('live', this.brokers[this.index % this.brokers.length]);
+      var subs = this.subs.slice();
+      for (var s = 0; s < subs.length; s++) this.subscribe(subs[s]);
+      clearInterval(this.pingTimer);
+      this.pingTimer = setInterval(function () {
+        try { self.ws.send(new Uint8Array([0xc0, 0])); } catch (e) {}
+      }, 30000);
+      if (this.onready) this.onready();
+    } else if (type === 3) { // PUBLISH
+      var tl = (body[0] << 8) | body[1];
+      var topic = dec.decode(body.subarray(2, 2 + tl));
+      var payload = dec.decode(body.subarray(2 + tl));
+      try { this.onmessage(topic, payload); } catch (e) {}
+    }
+  };
+
+  Mqtt.prototype.subscribe = function (topic) {
+    if (this.subs.indexOf(topic) < 0) this.subs.push(topic);
+    if (!this.connected) return;
+    this.pid = (this.pid % 65000) + 1;
+    var id = this.pid;
+    var body = concat([new Uint8Array([id >> 8, id & 255]), utf8(topic), new Uint8Array([0])]);
+    try { this.ws.send(packet(0x82, body)); } catch (e) {}
+  };
+
+  Mqtt.prototype.publish = function (topic, payload, retain) {
+    if (!this.connected) return false;
+    var body = concat([utf8(topic), enc.encode(payload)]);
+    try { this.ws.send(packet(retain ? 0x31 : 0x30, body)); return true; }
+    catch (e) { return false; }
+  };
+
+  Mqtt.prototype.close = function () {
+    this.closed = true;
+    clearInterval(this.pingTimer);
+    clearTimeout(this.reconnectTimer);
+    try { if (this.connected) this.ws.send(new Uint8Array([0xe0, 0])); } catch (e) {}
+    try { this.ws.close(); } catch (e) {}
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = Mqtt;
+  else root.MqttLite = Mqtt;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>/* ================= Word Race app ================= */
+(function () {
+  'use strict';
+
+  var QUESTIONS = window.__QUESTIONS__ || [];
+  var BROKERS = [
+    'wss://broker.emqx.io:8084/mqtt',
+    'wss://broker.hivemq.com:8884/mqtt',
+    'wss://test.mosquitto.org:8081/mqtt'
+  ];
+  var ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  var CAT_SHORT = { vocab: 'Vocab', grammar: 'Grammar', expr: 'Expr' };
+  var BASE = location.origin + location.pathname.replace(/index\.html$/, '');
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function rnd32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function hash(str) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function shuffle(arr, r) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(r() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function makeCode() {
+    var r = rnd32((Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0), s = '';
+    for (var i = 0; i < 5; i++) s += ALPHA[Math.floor(r() * ALPHA.length)];
+    return s;
+  }
+  function setNet(state) {
+    var p = $('#pill');
+    p.className = 'pill show ' + (state === 'live' ? 'live' : state === 'offline' ? 'off' : '');
+    $('#pillTxt').textContent = state === 'live' ? 'Live' : state === 'connecting' ? 'Connecting' : 'Offline';
+  }
+  function rankList(players) {
+    return players.slice().sort(function (a, b) {
+      if (b.correct !== a.correct) return b.correct - a.correct;
+      if (a.ms !== b.ms) return a.ms - b.ms;
+      return b.answered - a.answered;
+    });
+  }
+  function fmtTime(ms) { return (Math.max(0, ms) / 1000).toFixed(1) + 's'; }
+
+  /* ---------------- board rendering ---------------- */
+  function renderBoard(box, players, myId) {
+    var sorted = rankList(players);
+    if (!sorted.length) { box.innerHTML = '<p class="empty">Nobody has answered yet.</p>'; return; }
+    var top = Math.max(1, sorted[0].correct);
+    var html = '';
+    for (var i = 0; i < sorted.length; i++) {
+      var p = sorted[i];
+      var pct = Math.round((p.correct / top) * 100);
+      html += '<div class="brow' + (i === 0 && p.correct > 0 ? ' lead' : '') + (p.id === myId ? ' me' : '') + '">' +
+        '<div class="rk">' + (i + 1) + '</div>' +
+        '<div class="nm"><div class="n">' + esc(p.name) + '</div>' +
+        '<div class="s">' + p.correct + ' correct · ' + p.answered + ' answered</div>' +
+        '<div class="track"><i style="width:' + pct + '%"></i></div></div>' +
+        '<div class="pt">' + p.correct + '<small>pts</small></div>' +
+        '</div>';
+    }
+    box.innerHTML = html;
+  }
+
+  function renderPodium(box, players) {
+    var sorted = rankList(players).slice(0, 3);
+    if (!sorted.length) { box.innerHTML = ''; return; }
+    var order = [sorted[1], sorted[0], sorted[2]];
+    var cls = ['p2', 'p1', 'p3'], med = ['2', '1', '3'];
+    var html = '';
+    for (var i = 0; i < order.length; i++) {
+      var p = order[i];
+      if (!p) continue;
+      html += '<div class="pod ' + cls[i] + '"><div class="medal">' + med[i] + '</div>' +
+        '<div class="who">' + esc(p.name) + '</div><div class="pts">' + p.correct + '</div></div>';
+    }
+    box.innerHTML = html;
+  }
+
+  /* ---------------- QR ---------------- */
+  function makeQR(text) {
+    var box = $('#qr');
+    if (!box) return;
+    try {
+      var qr = qrcode(0, 'M');
+      qr.addData(text);
+      qr.make();
+      box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0 });
+      var svg = box.querySelector('svg');
+      if (svg) { svg.removeAttribute('width'); svg.removeAttribute('height'); svg.style.width = '150px'; svg.style.height = '150px'; svg.style.display = 'block'; }
+    } catch (e) { box.innerHTML = ''; }
+  }
+
+  /* ---------------- view switching ---------------- */
+  function showHost(which) {
+    $('#view-host').classList.remove('hide');
+    $('#view-play').classList.add('hide');
+    ['setup', 'lobby', 'race', 'done'].forEach(function (k) {
+      $('#h-' + k).classList.toggle('hide', k !== which);
+    });
+    window.scrollTo(0, 0);
+  }
+  function showPlay(which) {
+    $('#view-play').classList.remove('hide');
+    $('#view-host').classList.add('hide');
+    ['join', 'wait', 'quiz', 'done'].forEach(function (k) {
+      $('#p-' + k).classList.toggle('hide', k !== which);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  /* ================= HOST ================= */
+  var H = {
+    code: null, dur: 30, pool: 'all', sets: 'diff', expected: 4,
+    players: new Map(), phase: 'setup', endsAt: 0, net: null, tickId: null,
+    lastPub: 0, round: 0
+  };
+
+  function hostTopic(suffix) { return 'drlqr/v1/' + H.code + '/' + suffix; }
+  function hostUrl() { return BASE + '#' + H.code; }
+
+  function hostConnect() {
+    if (H.net) { try { H.net.close(); } catch (e) {} }
+    var net = new MqttLite({
+      brokers: BROKERS,
+      clientId: 'h' + Math.random().toString(16).slice(2, 10),
+      onstatus: setNet,
+      onmessage: hostMessage
+    });
+    net.onready = function () {
+      net.subscribe(hostTopic('join'));
+      net.subscribe(hostTopic('ans'));
+      net.subscribe(hostTopic('hello'));
+      net.subscribe(hostTopic('bye'));
+      hostPublish();
+    };
+    net.connect();
+    H.net = net;
+  }
+
+  function hostMessage(topic, payload) {
+    var m;
+    try { m = JSON.parse(payload); } catch (e) { return; }
+    if (!m || !m.t) return;
+    if (m.t === 'join' || m.t === 'hello') {
+      if (!m.id) return;
+      var pl = H.players.get(m.id);
+      var nm = String(m.name || 'Player').slice(0, 18);
+      if (!pl) {
+        H.players.set(m.id, { id: m.id, name: nm, correct: 0, answered: 0, ms: 0, joined: Date.now() });
+      } else if (m.name && pl.name !== nm) { pl.name = nm; }
+      hostPublish();
+    } else if (m.t === 'ans') {
+      var p2 = H.players.get(m.id);
+      if (!p2) return;
+      p2.correct = Math.max(0, +m.correct || 0);
+      p2.answered = Math.max(0, +m.answered || 0);
+      p2.ms = Math.max(0, +m.ms || 0);
+      if (Date.now() - H.lastPub > 450) hostPublish();
+    } else if (m.t === 'bye') {
+      H.players.delete(m.id);
+      hostPublish();
+    }
+  }
+
+  function hostPublish() {
+    if (!H.net) return;
+    var now = Date.now();
+    var endsIn = H.phase === 'racing' ? Math.max(0, H.endsAt - now) : 0;
+    var players = [];
+    H.players.forEach(function (p) {
+      players.push({ id: p.id, name: p.name, correct: p.correct, answered: p.answered, ms: p.ms });
+    });
+    var payload = {
+      t: 'state', code: H.code, phase: H.phase, dur: H.dur, pool: H.pool, sets: H.sets,
+      expected: H.expected, endsIn: endsIn, round: H.round, players: players
+    };
+    H.net.publish(hostTopic('state'), JSON.stringify(payload), true);
+    H.lastPub = now;
+    renderHost();
+  }
+
+  function renderHost() {
+    if (H.phase === 'lobby') {
+      var n = H.players.size;
+      $('#joinCount').textContent = n;
+      $('#expCount').textContent = H.expected;
+      var list = $('#lobbyList');
+      if (!n) { list.innerHTML = '<p class="empty">Nobody yet. They type the code or scan the square.</p>'; }
+      else {
+        var colors = ['#c6f24e', '#38e1d9', '#ffc453', '#ff6b9a', '#8b7dff'];
+        var html = '', i = 0;
+        H.players.forEach(function (p) {
+          var c = colors[i % colors.length];
+          html += '<span class="pchip"><span class="av" style="background:' + c + '">' + esc(p.name.slice(0, 1).toUpperCase()) + '</span>' + esc(p.name) + '</span>';
+          i++;
+        });
+        list.innerHTML = html;
+      }
+      var startBtn = $('#startBtn');
+      startBtn.disabled = n === 0;
+      var missing = H.expected - n;
+      $('#startHint').textContent = n === 0
+        ? 'Waiting for the first student to join…'
+        : missing > 0
+          ? n + ' in. ' + missing + ' more expected. You can start anyway.'
+          : (n === 1 ? 'Ready. One student races the clock.' : 'All ' + n + ' are in. Ready when you are.');
+      $('#lobbySettings').textContent = H.dur + 's · ' + poolLabel(H.pool) + ' · ' +
+        (H.sets === 'same' ? 'same questions for everyone' : 'different questions for each student');
+    } else if (H.phase === 'racing') {
+      var arr = [];
+      H.players.forEach(function (p) { arr.push(p); });
+      renderBoard($('#board'), arr, null);
+      $('#raceMeta').textContent = H.dur + 's round · ' + arr.length + (arr.length === 1 ? ' player' : ' players');
+    } else if (H.phase === 'done') {
+      var arr2 = [];
+      H.players.forEach(function (p) { arr2.push(p); });
+      renderPodium($('#podium'), arr2);
+      renderBoard($('#finalBoard'), arr2, null);
+      var s = rankList(arr2);
+      if (s.length === 1) {
+        $('#doneLead').textContent = s[0].name + ' finished with ' + s[0].correct + ' correct in ' + H.dur + ' seconds.';
+      } else if (s.length > 1) {
+        $('#doneLead').textContent = s[0].name + ' wins with ' + s[0].correct + ' correct, ahead of ' + s[1].name + ' on ' + s[1].correct + '.';
+      } else {
+        $('#doneLead').textContent = 'No answers came in.';
+      }
+    }
+  }
+
+  function poolLabel(p) {
+    return p === 'all' ? 'mixed questions' : p === 'vocab' ? 'vocabulary' : p === 'grammar' ? 'grammar' : 'expressions';
+  }
+
+  function hostTimer(left) {
+    var t = $('#timer');
+    var secs = Math.ceil(left / 1000);
+    t.textContent = secs;
+    t.className = 'timer' + (secs <= 5 ? ' hot' : secs <= 10 ? ' warn' : '');
+  }
+
+  function hostStartTicker() {
+    clearInterval(H.tickId);
+    H.tickId = setInterval(function () {
+      if (H.phase !== 'racing') { clearInterval(H.tickId); return; }
+      var left = Math.max(0, H.endsAt - Date.now());
+      hostTimer(left);
+      hostPublish();
+      if (left <= 0) hostFinish();
+    }, 1000);
+  }
+
+  function hostCreate() {
+    H.code = makeCode();
+    H.players.clear();
+    H.phase = 'lobby';
+    H.round++;
+    $('#codeOut').textContent = H.code;
+    $('#joinUrl').textContent = hostUrl();
+    makeQR(hostUrl());
+    showHost('lobby');
+    hostConnect();
+    renderHost();
+  }
+
+  function hostStart() {
+    if (!H.players.size) return;
+    H.phase = 'racing';
+    H.endsAt = Date.now() + H.dur * 1000;
+    showHost('race');
+    hostTimer(H.dur * 1000);
+    hostPublish();
+    hostStartTicker();
+  }
+
+  function hostFinish() {
+    clearInterval(H.tickId);
+    H.phase = 'done';
+    hostPublish();
+    showHost('done');
+  }
+
+  function hostAgain() {
+    if (H.net) { H.net.publish(hostTopic('state'), '', true); }
+    H.players.forEach(function (p) { p.correct = 0; p.answered = 0; p.ms = 0; });
+    hostCreate();
+  }
+
+  function hostFresh() {
+    if (H.net) { H.net.publish(hostTopic('state'), '', true); }
+    H.players.clear();
+    H.phase = 'setup';
+    showHost('setup');
+  }
+
+  /* ================= PLAYER ================= */
+  var P = {
+    code: null, id: null, name: null, net: null, phase: 'join',
+    qs: [], idx: 0, correct: 0, answered: 0, ms: 0, qStart: 0, locked: false,
+    endsAt: 0, dur: 0, pool: 'all', sets: 'diff', state: null, tickId: null,
+    helloId: null, gotState: false, joinTimer: null
+  };
+
+  function playTopic(suffix) { return 'drlqr/v1/' + P.code + '/' + suffix; }
+
+  function playerConnect() {
+    if (P.net) { try { P.net.close(); } catch (e) {} }
+    var net = new MqttLite({
+      brokers: BROKERS,
+      clientId: 'p' + Math.random().toString(16).slice(2, 10),
+      onstatus: setNet,
+      onmessage: playerMessage
+    });
+    net.onready = function () {
+      net.subscribe(playTopic('state'));
+      sendJoin();
+    };
+    net.connect();
+    P.net = net;
+    clearInterval(P.helloId);
+    P.helloId = setInterval(function () {
+      if (P.phase === 'join') return;
+      if (P.phase === 'wait' || !P.gotState) sendJoin();
+    }, 2500);
+  }
+
+  function sendJoin() {
+    if (!P.net || !P.code) return;
+    P.net.publish(playTopic('join'), JSON.stringify({ t: 'join', id: P.id, name: P.name }));
+  }
+  function sendAns() {
+    if (!P.net) return;
+    P.net.publish(playTopic('ans'), JSON.stringify({
+      t: 'ans', id: P.id, name: P.name, correct: P.correct, answered: P.answered, ms: Math.round(P.ms)
+    }));
+  }
+
+  function playerMessage(topic, payload) {
+    var m;
+    try { m = JSON.parse(payload); } catch (e) { return; }
+    if (!m || m.t !== 'state' || m.code !== P.code) return;
+    P.state = m;
+    P.dur = +m.dur || 30;
+    P.pool = m.pool || 'all';
+    P.sets = m.sets || 'diff';
+    if (!P.gotState) {
+      P.gotState = true;
+      clearTimeout(P.joinTimer);
+      clearInterval(P.helloId);
+    }
+    if (m.phase === 'lobby') {
+      if (P.phase !== 'lobby') { P.phase = 'lobby'; showPlay('wait'); }
+      renderWait();
+    } else if (m.phase === 'racing') {
+      var first = P.phase !== 'racing';
+      P.phase = 'racing';
+      P.endsAt = Date.now() + Math.max(0, m.endsIn || 0);
+      if (first) {
+        buildSet();
+        P.idx = 0; P.correct = 0; P.answered = 0; P.ms = 0; P.locked = false;
+        showPlay('quiz');
+        startPlayerTicker();
+        renderQuestion();
+      }
+      renderHud();
+    } else if (m.phase === 'done') {
+      if (P.phase !== 'done') playerFinish();
+      else renderBoard($('#pFinalBoard'), m.players || [], P.id);
+    }
+  }
+
+  function buildSet() {
+    var pool = QUESTIONS.filter(function (q) { return P.pool === 'all' || q.cat === P.pool; });
+    if (!pool.length) pool = QUESTIONS.slice();
+    var seedStr = (P.sets === 'same') ? 'S:' + P.code : 'D:' + P.code + ':' + P.id;
+    var seed = hash(seedStr);
+    var order = shuffle(pool, rnd32(seed));
+    P.qs = order.map(function (q) {
+      var r = rnd32(hash(seed + '|' + q.id));
+      var idxs = shuffle(q.opts.map(function (_, i) { return i; }), r);
+      return {
+        id: q.id, cat: q.cat, q: q.q, ar: q.ar, rtl: q.rtl,
+        opts: idxs.map(function (i) { return q.opts[i]; }),
+        a: idxs.indexOf(q.a)
+      };
+    });
+  }
+
+  function currentQ() { return P.qs[P.idx % P.qs.length]; }
+
+  function renderQuestion() {
+    if (!P.qs.length) return;
+    var q = currentQ();
+    P.qStart = Date.now();
+    P.locked = false;
+    var chip = $('#catChip');
+    chip.textContent = CAT_SHORT[q.cat] || 'Quiz';
+    chip.className = 'tagchip' + (q.cat === 'grammar' ? ' g' : q.cat === 'expr' ? ' e' : '');
+    var qt = $('#qText');
+    if (q.ar) {
+      qt.textContent = q.q;
+      var ar = $('#qAr');
+      ar.textContent = q.ar;
+      ar.classList.remove('hide');
+    } else {
+      qt.innerHTML = esc(q.q).replace(/____/g, '<span class="blank">____</span>');
+      $('#qAr').classList.add('hide');
+    }
+    var box = $('#qOpts');
+    box.innerHTML = '';
+    var keys = ['A', 'B', 'C', 'D', 'E'];
+    q.opts.forEach(function (text, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt' + (q.rtl ? ' rtl' : '') + (String(text).length > 46 ? ' long' : '');
+      b.innerHTML = '<span class="k">' + keys[i] + '</span><span>' + esc(text) + '</span>';
+      b.addEventListener('click', function () { answer(b, i); });
+      box.appendChild(b);
+    });
+    $('#qProg').textContent = 'Question ' + (P.idx + 1);
+    renderHud();
+  }
+
+  function answer(btn, i) {
+    if (P.locked || P.phase !== 'racing') return;
+    P.locked = true;
+    var q = currentQ();
+    var ok = i === q.a;
+    var dt = Date.now() - P.qStart;
+    P.answered++;
+    P.ms += dt;
+    if (ok) P.correct++;
+    btn.classList.add(ok ? 'correct' : 'wrong');
+    if (!ok) {
+      var kids = $('#qOpts').children;
+      if (kids[q.a]) kids[q.a].classList.add('correct');
+    }
+    [].forEach.call($('#qOpts').children, function (b) { b.disabled = true; });
+    $('#pScore').textContent = P.correct;
+    sendAns();
+    setTimeout(function () {
+      if (P.phase !== 'racing') return;
+      P.idx++;
+      renderQuestion();
+    }, ok ? 400 : 850);
+  }
+
+  function renderHud() {
+    var left = Math.max(0, P.endsAt - Date.now());
+    var secs = Math.ceil(left / 1000);
+    var t = $('#pTimer');
+    t.textContent = secs;
+    t.className = 't' + (secs <= 5 ? ' hot' : secs <= 10 ? ' warn' : '');
+    var bar = $('#pBar');
+    var pct = P.dur ? Math.max(0, Math.min(100, (left / (P.dur * 1000)) * 100)) : 0;
+    bar.style.width = pct + '%';
+    bar.className = secs <= 5 ? 'hot' : secs <= 10 ? 'warn' : '';
+    if (P.state && P.state.players) {
+      var sorted = rankList(P.state.players);
+      var at = sorted.findIndex(function (x) { return x.id === P.id; });
+      $('#qRank').textContent = at >= 0 ? ('#' + (at + 1) + ' of ' + sorted.length) : '';
+    }
+  }
+
+  function startPlayerTicker() {
+    clearInterval(P.tickId);
+    P.tickId = setInterval(function () {
+      if (P.phase !== 'racing') { clearInterval(P.tickId); return; }
+      renderHud();
+      if (Date.now() >= P.endsAt) playerFinish();
+    }, 200);
+  }
+
+  function playerFinish() {
+    clearInterval(P.tickId);
+    P.phase = 'done';
+    showPlay('done');
+    var players = (P.state && P.state.players ? P.state.players.slice() : []);
+    var me = null;
+    for (var i = 0; i < players.length; i++) if (players[i].id === P.id) me = players[i];
+    if (me) {
+      me.correct = Math.max(me.correct, P.correct);
+      me.answered = Math.max(me.answered, P.answered);
+      me.ms = Math.max(me.ms, Math.round(P.ms));
+    } else {
+      players.push({ id: P.id, name: P.name, correct: P.correct, answered: P.answered, ms: Math.round(P.ms) });
+    }
+    var sorted = rankList(players);
+    var rank = 0;
+    for (var j = 0; j < sorted.length; j++) if (sorted[j].id === P.id) rank = j + 1;
+    $('#myPts').textContent = P.correct;
+    $('#myRank').textContent = rank === 1 ? '1st place' : rank === 2 ? '2nd place' : rank === 3 ? '3rd place' : rank ? rank + 'th place' : '—';
+    $('#myDetail').textContent = P.answered + ' answered in ' + P.dur + 's · ' + fmtTime(P.ms) + ' on questions';
+    renderBoard($('#pFinalBoard'), players, P.id);
+  }
+
+  function renderWait() {
+    $('#waitCode').textContent = 'CODE ' + P.code;
+    $('#waitName').textContent = P.name;
+    var st = P.state || {};
+    var n = (st.players || []).length;
+    var exp = st.expected || 0;
+    $('#waitCount').textContent = n ? (n + ' of ' + exp + ' in the room') : 'You are the first one in.';
+    $('#waitStatus').textContent = 'Waiting for the teacher to start';
+  }
+
+  function joinRace() {
+    var code = ($('#codeInput').value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    var name = ($('#nameInput').value || '').trim();
+    if (code.length < 4) { $('#joinErr').textContent = 'Type the code from the board.'; return; }
+    if (!name) { $('#joinErr').textContent = 'Add your name so the board can show it.'; return; }
+    $('#joinErr').textContent = '';
+    P.code = code;
+    P.name = name.slice(0, 18);
+    P.id = sessionStorage.getItem('wr_id') || ('p' + Math.random().toString(36).slice(2, 10));
+    sessionStorage.setItem('wr_id', P.id);
+    sessionStorage.setItem('wr_name', P.name);
+    P.phase = 'wait';
+    P.gotState = false;
+    showPlay('wait');
+    renderWait();
+    playerConnect();
+    clearTimeout(P.joinTimer);
+    P.joinTimer = setTimeout(function () {
+      if (!P.gotState) {
+        showPlay('join');
+        $('#joinErr').textContent = 'No race found with that code. Check the board and try again.';
+        P.phase = 'join';
+        clearInterval(P.helloId);
+      }
+    }, 6000);
+  }
+
+  function leaveRace() {
+    if (P.net) { try { P.net.publish(playTopic('bye'), JSON.stringify({ t: 'bye', id: P.id })); P.net.close(); } catch (e) {} }
+    clearInterval(P.helloId);
+    clearInterval(P.tickId);
+    clearTimeout(P.joinTimer);
+    P.net = null; P.phase = 'join'; P.gotState = false;
+    showPlay('join');
+  }
+
+  /* ================= wiring ================= */
+  function bindChips(sel, fn) {
+    var box = $(sel);
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('.chip');
+      if (!b) return;
+      [].forEach.call(box.querySelectorAll('.chip'), function (c) { c.classList.toggle('on', c === b); });
+      fn(b);
+    });
+  }
+
+  function boot() {
+    var counts = { vocab: 0, grammar: 0, expr: 0 };
+    QUESTIONS.forEach(function (q) { counts[q.cat] = (counts[q.cat] || 0) + 1; });
+    $('#bankLine').textContent = 'Question bank: ' + counts.vocab + ' vocabulary · ' + counts.grammar +
+      ' grammar · ' + counts.expr + ' expressions, taken from your own material.';
+
+    bindChips('#durChips', function (b) { H.dur = +b.dataset.dur; });
+    bindChips('#poolChips', function (b) { H.pool = b.dataset.pool; });
+    bindChips('#setChips', function (b) { H.sets = b.dataset.sets; });
+
+    var exp = $('#expected');
+    $('#minusBtn').addEventListener('click', function () { exp.value = Math.max(1, (+exp.value || 1) - 1); H.expected = +exp.value; });
+    $('#plusBtn').addEventListener('click', function () { exp.value = Math.min(200, (+exp.value || 1) + 1); H.expected = +exp.value; });
+    exp.addEventListener('input', function () {
+      var v = Math.max(1, Math.min(200, parseInt(exp.value, 10) || 1));
+      H.expected = v;
+    });
+    exp.addEventListener('blur', function () { exp.value = H.expected; });
+
+    $('#createBtn').addEventListener('click', hostCreate);
+    $('#startBtn').addEventListener('click', hostStart);
+    $('#endBtn').addEventListener('click', hostFinish);
+    $('#againBtn').addEventListener('click', hostAgain);
+    $('#freshBtn').addEventListener('click', hostFresh);
+    $('#newCodeBtn').addEventListener('click', function () {
+      if (H.net) { H.net.publish(hostTopic('state'), '', true); }
+      hostCreate();
+    });
+    $('#copyBtn').addEventListener('click', function () {
+      var url = hostUrl();
+      var done = function () {
+        var b = $('#copyBtn'); b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy link'; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, done);
+      else done();
+    });
+
+    $('#joinBtn').addEventListener('click', joinRace);
+    $('#codeInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#nameInput').focus(); });
+    $('#nameInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') joinRace(); });
+    $('#leaveBtn').addEventListener('click', leaveRace);
+    $('#playAgainBtn').addEventListener('click', function () {
+      P.state = null; P.qs = []; P.idx = 0; P.correct = 0; P.answered = 0; P.ms = 0; P.phase = 'join';
+      $('#codeInput').value = P.code || '';
+      showPlay('join');
+    });
+
+    if (/[?&]debug=1/.test(location.search)) { window.__wr = { P: P, H: H }; }
+
+    var hash = (location.hash || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+    if (/^[A-Z0-9]{4,6}$/.test(hash)) {
+      $('#codeInput').value = hash;
+      $('#nameInput').value = sessionStorage.getItem('wr_name') || '';
+      showPlay('join');
+      $('#nameInput').focus();
+    } else {
+      showHost('setup');
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
