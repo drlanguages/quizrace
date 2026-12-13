@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Word Race · DR. LANGUAGES</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312324f'/%3E%3Ctext x='16' y='23' font-size='18' font-family='Arial' font-weight='bold' fill='%23ffd166' text-anchor='middle'%3EW%3C/text%3E%3C/svg%3E">
 <meta name="theme-color" content="#070b18">
 <style>
 :root{
@@ -151,6 +152,22 @@ p{margin:0 0 10px}
 .stack{display:flex;flex-direction:column;gap:10px}
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 
+/* ---- the track ---- */
+.trk{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.lane{display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:center}
+.lane .ln{font-size:13px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail{position:relative;height:38px;border-radius:10px;border:1px solid var(--line2);background:repeating-linear-gradient(90deg,#ffffff 0 33px,#eef6fc 33px 35px);overflow:hidden}
+.rail .fin{position:absolute;right:0;top:0;bottom:0;width:12px;background:repeating-conic-gradient(var(--ink) 0 25%,#ffffff 0 50%) 0 0/12px 12px;opacity:.9}
+.car{position:absolute;top:50%;transform:translate(-50%,-50%);width:34px;height:19px;border-radius:6px;background:var(--blue);border:2px solid #2b7fd0;box-shadow:0 2px 0 rgba(18,50,79,.25);transition:left .45s cubic-bezier(.2,.8,.2,1)}
+.car::after{content:"";position:absolute;left:5px;right:5px;top:4px;height:5px;border-radius:3px;background:rgba(255,255,255,.75)}
+.car.lead{background:var(--green);border-color:var(--green2)}
+.trknote{font-size:11.5px;font-weight:700;color:var(--ink2);margin-top:8px}
+@media (max-width:520px){
+  .lane{grid-template-columns:78px 1fr}
+  .rail{height:34px}
+  .car{width:28px;height:16px}
+}
+
 </style>
 </head>
 <body>
@@ -166,6 +183,17 @@ p{margin:0 0 10px}
     <h1>The race is on.<br>They answer, the board scores.</h1>
     <p class="lead">Set the round, hand out the code, and watch the leaderboard sort itself. Every question comes from your own material.</p>
     <div class="card">
+      <label class="lbl">Level</label>
+      <div class="chips" id="lvChips">
+        <button class="chip on" data-lv="all">All levels</button>
+        <button class="chip" data-lv="A2">A2</button>
+        <button class="chip" data-lv="B1">B1</button>
+        <button class="chip" data-lv="B2">B2</button>
+      </div>
+
+      <label class="lbl">Conversation file</label>
+      <div class="chips" id="tpChips"></div>
+
       <label class="lbl">Round length</label>
       <div class="chips" id="durChips">
         <button class="chip on" data-dur="30">30s</button>
@@ -232,6 +260,11 @@ p{margin:0 0 10px}
       </div>
     </div>
     <div class="card">
+      <h2>The track</h2>
+      <div class="trk" id="track" data-meta="track"></div>
+      <p class="trknote">Each car is a student. Every correct answer moves it one segment. First past the flag takes it.</p>
+    </div>
+    <div class="card">
       <h2>Live board</h2>
       <div class="board" id="board"></div>
     </div>
@@ -242,6 +275,8 @@ p{margin:0 0 10px}
     <h1>Finished.</h1>
     <p class="lead" id="doneLead"></p>
     <div class="card">
+      <h2>The finish</h2>
+      <div class="trk" id="finalTrack" data-meta="track"></div>
       <div class="podium" id="podium"></div>
       <div class="board" id="finalBoard"></div>
       <button class="big" id="againBtn">Race again with the same class</button>
@@ -2903,7 +2938,7 @@ var qrcode = function() {
     if (!sorted.length) { box.innerHTML = '<p class="empty">No cars on the track yet.</p>'; return; }
     var top = 0;
     sorted.forEach(function (p) { if (p.correct > top) top = p.correct; });
-    var target = Math.max(12, top + 2);
+    var target = Math.max(8, top);
     var html = '';
     for (var i = 0; i < sorted.length; i++) {
       var p = sorted[i];
@@ -3296,27 +3331,70 @@ var qrcode = function() {
     }
   }
 
-  function buildSet() {
-    var pool = QUESTIONS.filter(function (q) {
-      if (P.pool !== 'all' && q.cat !== P.pool) return false;
-      if (P.lv !== 'all' && q.lv !== P.lv) return false;
-      if (P.tp !== 'all' && q.tp !== P.tp) return false;
+  /* A round has to keep feeding questions until the timer ends, so a student's
+     deck is never shorter than MIN_DECK. A thin conversation file is topped up
+     with questions from the same level, then from the rest of the bank. */
+  var MIN_DECK = 40;
+
+  function poolFor(cat, lv, tp) {
+    return QUESTIONS.filter(function (q) {
+      if (cat !== 'all' && q.cat !== cat) return false;
+      if (lv !== 'all' && q.lv !== lv) return false;
+      if (tp !== 'all' && q.tp !== tp) return false;
       return true;
     });
-    if (!pool.length) pool = QUESTIONS.filter(function (q) { return P.pool === 'all' || q.cat === P.pool; });
-    if (!pool.length) pool = QUESTIONS.slice();
-    var seedStr = (P.sets === 'same') ? 'S:' + P.code : 'D:' + P.code + ':' + P.id;
-    var seed = hash(seedStr);
-    var order = shuffle(pool, rnd32(seed));
-    P.qs = order.map(function (q) {
-      var r = rnd32(hash(seed + '|' + q.id));
-      var idxs = shuffle(q.opts.map(function (_, i) { return i; }), r);
-      return {
-        id: q.id, cat: q.cat, q: q.q, ar: q.ar, en: q.en, rtl: q.rtl,
-        opts: idxs.map(function (i) { return q.opts[i]; }),
-        a: idxs.indexOf(q.a)
-      };
+  }
+
+  function deckFor(cat, lv, tp, seed, dur) {
+    var want = Math.max(MIN_DECK, Math.ceil((dur || 30) / 1.5));
+    var r = rnd32(seed);
+    var picked = shuffle(poolFor(cat, lv, tp), r);
+    var seen = {};
+    picked.forEach(function (q) { seen[q.id] = 1; });
+    if (picked.length < want) {
+      shuffle(QUESTIONS.filter(function (q) {
+        return !seen[q.id] && (lv === 'all' || q.lv === lv);
+      }), r).forEach(function (q) {
+        if (picked.length < want && !seen[q.id]) { seen[q.id] = 1; picked.push(q); }
+      });
+    }
+    if (picked.length < want) {
+      shuffle(QUESTIONS.filter(function (q) { return !seen[q.id]; }), r).forEach(function (q) {
+        if (picked.length < want) { seen[q.id] = 1; picked.push(q); }
+      });
+    }
+    return picked;
+  }
+
+  function toQuestion(q, seedStr) {
+    var r = rnd32(hash(seedStr + '|' + q.id));
+    var idxs = shuffle(q.opts.map(function (_, i) { return i; }), r);
+    return {
+      id: q.id, cat: q.cat, q: q.q, ar: q.ar, en: q.en, rtl: q.rtl,
+      opts: idxs.map(function (i) { return q.opts[i]; }),
+      a: idxs.indexOf(q.a)
+    };
+  }
+
+  function setSeedStr() { return (P.sets === 'same') ? 'S:' + P.code : 'D:' + P.code + ':' + P.id; }
+
+  function buildSet() {
+    var seedStr = setSeedStr();
+    P.batch = 0;
+    P.qs = deckFor(P.pool, P.lv, P.tp, hash(seedStr), P.dur).map(function (q) {
+      return toQuestion(q, seedStr);
     });
+  }
+
+  function extendSet() {
+    var seedStr = setSeedStr();
+    P.batch++;
+    var last = P.idx > 0 ? P.qs[P.idx - 1].id : null;
+    var more = deckFor(P.pool, P.lv, P.tp, hash(seedStr + '|b' + P.batch), P.dur).map(function (q) {
+      return toQuestion(q, seedStr + '|b' + P.batch);
+    });
+    if (last && more.length > 1 && more[0].id === last) { var t = more[0]; more[0] = more[1]; more[1] = t; }
+    P.qs = P.qs.concat(more);
   }
 
   function currentQ() { return P.qs[P.idx % P.qs.length]; }
@@ -3379,6 +3457,7 @@ var qrcode = function() {
     setTimeout(function () {
       if (P.phase !== 'racing') return;
       P.idx++;
+      if (P.idx >= P.qs.length) extendSet();
       renderQuestion();
     }, ok ? 400 : 850);
   }
@@ -3396,7 +3475,8 @@ var qrcode = function() {
     if (P.state && P.state.players) {
       var sorted = rankList(P.state.players);
       var at = sorted.findIndex(function (x) { return x.id === P.id; });
-      $('#qRank').textContent = at >= 0 ? ('#' + (at + 1) + ' of ' + sorted.length) : '';
+      var el = $('#qRank');
+      if (el) el.textContent = sorted.length < 2 ? (sorted.length ? '1 player' : '') : (at >= 0 ? ('#' + (at + 1) + ' of ' + sorted.length) : '');
     }
   }
 
@@ -3481,6 +3561,7 @@ var qrcode = function() {
   /* ================= wiring ================= */
   function bindChips(sel, fn) {
     var box = $(sel);
+    if (!box) return;
     box.addEventListener('click', function (e) {
       var b = e.target.closest('.chip');
       if (!b) return;
@@ -3502,7 +3583,7 @@ var qrcode = function() {
     var total = list.length;
     if (el) el.textContent = 'Question bank: ' + c.vocab + ' vocabulary · ' + c.grammar +
       ' grammar · ' + c.expr + ' expressions, taken from your own material.' +
-      (total < 10 ? ' Only ' + total + ' here, so pick another file for a fuller round.' : '');
+      (total < MIN_DECK ? ' Only ' + total + ' here, so the round tops up with more questions from the same level.' : '');
   }
 
   function buildTopicChips() {
